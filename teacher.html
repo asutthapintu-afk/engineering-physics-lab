@@ -19,11 +19,11 @@ button { padding: 10px 15px; background: #005d59; color: white; font: inherit; b
 </head>
 <body>
 <main>
-  <h1>ลิงก์นี้ปิดใช้งานแล้ว</h1>
-  <a href="./">เปิดคู่มือและแบบบันทึกผลการทดลอง</a>
+  <h1>ส่วนสำหรับอาจารย์ย้ายไปแล้ว</h1>
+  <p><a href="./#teacher">เปิดหน้าตรวจและให้คะแนน</a></p>
   <section id="existingGrades" hidden>
     <h2>ย้ายคะแนนเดิม</h2>
-    <p>เบราว์เซอร์นี้มีคะแนนที่บันทึกไว้ ดาวน์โหลดสำเนา JSON แล้วนำเข้าในหน้าตรวจออฟไลน์ของอาจารย์</p>
+    <p>เบราว์เซอร์นี้มีคะแนนจากเวอร์ชันก่อน ดาวน์โหลดสำเนา JSON เก็บไว้ก่อน รูปแบบคะแนนของเวอร์ชันใหม่ต่างจากเดิม จึงนำเข้าโดยตรงไม่ได้</p>
     <button type="button" id="oldGradeBackup">ดาวน์โหลดคะแนนเดิม JSON</button>
     <p id="backupStatus" role="status"></p>
   </section>
@@ -45,10 +45,11 @@ try {
       link.click();
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
-      document.getElementById('backupStatus').textContent = 'นำไฟล์ JSON ที่ดาวน์โหลดไปเปิดในเมนูย้ายหรือกู้คืนคะแนน';
+      document.getElementById('backupStatus').textContent = 'ดาวน์โหลดแล้ว เก็บไฟล์นี้ไว้เป็นหลักฐานคะแนนเดิม';
     });
   }
-} catch {}
+  else location.replace('./#teacher');
+} catch { location.replace('./#teacher'); }
 </script>
 </body>
 </html>
