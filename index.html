@@ -58,8 +58,6 @@ p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
 .workspace { margin-left: 262px; min-width: 0; }
 .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px clamp(18px, 3vw, 45px); }
 .topbar-inner { display: flex; gap: 13px; align-items: center; justify-content: space-between; max-width: 1225px; margin: auto; }
-.topbar-actions { display: flex; align-items: center; gap: 10px; }
-.topbar-actions .teacher-link { min-height: 36px; font-size: .87rem; white-space: nowrap; }
 .course { color: var(--muted); font: 600 .82rem ui-monospace, monospace; }
 .mobile-nav { display: none; }
 .main { max-width: 1315px; margin: 0 auto; padding: 25px clamp(16px, 3vw, 45px) 30px; }
@@ -284,13 +282,7 @@ input[aria-invalid="true"] { border-color: #b02935; background: #fff3f4; }
   </aside>
   <div class="workspace">
     <header class="topbar">
-      <div class="topbar-inner">
-        <strong>ปฏิบัติการฟิสิกส์สำหรับวิศวกร</strong>
-        <div class="topbar-actions">
-          <span class="course">216612154</span>
-          <a id="teacherLink" class="secondary teacher-link" href="teacher.html">สำหรับอาจารย์</a>
-        </div>
-      </div>
+      <div class="topbar-inner"><strong>ปฏิบัติการฟิสิกส์สำหรับวิศวกร</strong><span class="course">216612154</span></div>
       <label class="mobile-nav">เลือกการทดลอง <select id="mobileLab"></select></label>
     </header>
     <main id="main" class="main">
@@ -707,7 +699,9 @@ function csvLine(contents) {
   }).join(',');
 }
 function downloadLabCsv(filename,rows) {
-  const blob = new Blob(['\uFEFF',rows.map(csvLine).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  downloadLabFile(filename,new Blob(['\uFEFF',rows.map(csvLine).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+}
+function downloadLabFile(filename,blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -772,18 +766,15 @@ function applyFieldDefaults(lab, draft) {
   return draft;
 }
 function route() {
-  if (/^#lab-[1-8]\/check$/.test(location.hash)) {
-    location.replace(new URL('teacher.html'+location.hash,location.href).href);
-    return;
-  }
-  const match = location.hash.match(/^#lab-([1-8])\/(guide|report)$/);
+  const match = location.hash.match(/^#lab-([1-8])\/(guide|report|check)$/);
+  if (match?.[2]==='check') history.replaceState(null,'',jump(match[1],'guide'));
   if (!match && location.hash && !lastRoute) {
     history.replaceState(null,'',jump(1,'guide'));
   } else if (!match && lastRoute) {
     return;
   }
   const id = Number(match?.[1] || 1);
-  const view = match?.[2] || 'guide';
+  const view = match?.[2]==='report'?'report':'guide';
   const current = jump(id,view);
   if (lastRoute===current) return;
   activeLab = labs[id-1];
@@ -801,7 +792,6 @@ function route() {
 function render() {
   const lab = activeLab;
   renderLabNavigation(lab.id,activeView);
-  byId('teacherLink').href = 'teacher.html'+jump(lab.id,'check');
   byId('hero').innerHTML = '<header class="hero"><div class="hero-content">'
     +'<p class="hero-meta">การทดลองที่ '+pad(lab.id)+' · '+esc(lab.tag)+'</p>'
     +'<h1 id="labHeading" tabindex="-1">'+esc(lab.title)+'</h1><p>'+esc(lab.intro)+'</p></div>'
