@@ -263,6 +263,15 @@ input[aria-invalid="true"] { border-color: #b02935; background: #fff3f4; }
 .teacher-student-link { font-size: .87rem; min-height: 36px; white-space: nowrap; }
 
 </style>
+  <style>
+.grade-totals { display: flex; flex-wrap: wrap; gap: 6px; }
+.grade-total { font-size: .9rem; }
+.grade-total-combined { background: var(--teal); border-color: var(--teal); color: white; }
+.competency-rubric { margin: 14px 0 0; min-width: 0; }
+.competency-rubric legend { padding: 0 5px; font-weight: 700; }
+.competency-rubric legend span { color: var(--teal); font-size: .86rem; margin-left: 5px; }
+.competency-rubric label { max-width: 100%; width: min(100%, 30rem); }
+  </style>
   
   
   
@@ -789,6 +798,23 @@ const gradeDescriptors = [
   ]
 ];
 
+const competencyDescriptors = [
+  'สังเกตการเลือกโหมดและย่านวัด การปรับศูนย์โอห์ม และการต่อมิเตอร์ให้ถูกตำแหน่งกับปริมาณที่วัด',
+  'สังเกตการต่อแอมมิเตอร์แบบอนุกรมและโวลต์มิเตอร์คร่อมตัวต้านทาน การปรับแรงดัน และการอ่านค่าอย่างเป็นขั้นตอน',
+  'สังเกตการยึดลวดและวัดช่วงความยาวที่ใช้จริง การต่อมิเตอร์ และการควบคุมให้ลวดไม่ร้อนระหว่างวัด',
+  'สังเกตการต่อวงจรอนุกรมและขนาน การเลือกจุดวัดกับขั้วมิเตอร์ และการตรวจความสอดคล้องของค่าที่วัด',
+  'สังเกตการต่อสะพานลวดเลื่อน การปรับหาจุดสมดุล และการอ่านตำแหน่งความยาวทั้งสองด้านได้ถูกต้อง',
+  'สังเกตการต่อ R และ C การตรวจขั้ว การตั้งโหมดอัด–คายประจุ และการควบคุมเงื่อนไขเริ่มต้นในการวัดซ้ำ',
+  'สังเกตการจัดแนวลำแสง การกำหนดเส้นตั้งฉากกับผิว การอ่านมุม และการหาจุดเริ่มสะท้อนกลับหมด',
+  'สังเกตการจัดวัตถุ เลนส์ และฉากให้ตรงแกน การหาภาพคมชัด และการวัดระยะจากตำแหน่งอ้างอิง'
+];
+const competencyLevels = [
+  'ต้องชี้แนะในขั้นตอนหลักทุกขั้น',
+  'ทำได้บางขั้นและยังต้องชี้แนะหลายจุด',
+  'ทำขั้นตอนหลักได้ โดยรับคำแนะนำบางครั้ง',
+  'ทำได้ด้วยตนเองอย่างถูกต้องและตรวจสอบผลได้',
+  'ทำได้ด้วยตนเอง ตรวจสอบผล และอธิบายเหตุผลหรือแก้ปัญหาที่พบได้'
+];
 const gradeStorageKey = 'rmu.physics-lab.grading.v1';
 let gradeEntries = readGradeEntries();
 const workingGrades = new Map();
@@ -816,8 +842,20 @@ function gradingTotal(scores) {
   return Math.round(scores.reduce((sum,score)=>sum+score,0)*100)/100;
 }
 
+function competencyScore(value) {
+  return Number.isInteger(value) && value>=1 && value<=competencyLevels.length ? value : null;
+}
+
+function gradeScores(record) {
+  const report = gradingTotal(record.scores);
+  const competency = competencyScore(record.competency);
+  const combined = report===null || competency===null ? null :
+    Math.round((report+competency)*100)/100;
+  return {report,competency,combined};
+}
+
 function blankGrade(labId) {
-  return {id:crypto.randomUUID(),labId,label:'',studentId:'',scores:gradeCriteria.map(()=>null),feedback:''};
+  return {id:crypto.randomUUID(),labId,label:'',studentId:'',scores:gradeCriteria.map(()=>null),competency:null,feedback:''};
 }
 
 function selectGrade(labId, id) {
@@ -972,9 +1010,10 @@ function gradingEvidence(evidence, lab) {
 }
 
 function gradeChoiceLabel(record) {
-  const total = gradingTotal(record.scores);
+  const {report,combined} = gradeScores(record);
   const identity = [record.studentId,record.label].filter(Boolean).join(' · ') || 'งานยังไม่ระบุชื่อ';
-  return identity+' ('+(total===null?'แบบร่าง':total+'/10')+')';
+  const scoreLabel = combined!==null ? combined+'/15' : report!==null ? 'รายงาน '+report+'/10' : 'แบบร่าง';
+  return identity+' ('+scoreLabel+')';
 }
 
 function gradingPanel(lab) {
@@ -982,10 +1021,11 @@ function gradingPanel(lab) {
   const entries = gradeEntries.filter(item=>item.labId===lab.id);
   const drafts = [...workingGrades.values()].filter(item=>
     item.labId===lab.id && !entries.some(entry=>entry.id===item.id) &&
-    (item.label || item.studentId || item.feedback || item.evidence || item.scores.some(score=>score!==null))
+    (item.label || item.studentId || item.feedback || item.evidence ||
+      competencyScore(item.competency)!==null || item.scores.some(score=>score!==null))
   );
   const available = [...entries,...drafts];
-  const total = gradingTotal(record.scores);
+  const {report,competency,combined} = gradeScores(record);
   const message = gradeFeedback.get(lab.id) || {};
   return `
     <div class="grading-page stack">
@@ -1008,8 +1048,12 @@ function gradingPanel(lab) {
       <div class="grading-details${record.evidence?' grading-details--evidence':''}">
       <form id="gradeForm" class="card" aria-labelledby="rubricTitle">
         <div class="grading-score-head">
-          <h2 id="rubricTitle">เกณฑ์ให้คะแนน</h2>
-          <div class="grade-total"><span>คะแนนรวม</span><output id="gradeTotal" aria-live="polite">${total===null?'—':total}</output><span> / 10</span></div>
+          <h2 id="rubricTitle">เกณฑ์ให้คะแนนรายงาน</h2>
+          <div class="grade-totals">
+            <div class="grade-total"><span>รายงาน</span><output id="gradeTotal">${report??'—'}</output><span>/ 10</span></div>
+            <div class="grade-total"><span>สมรรถนะ</span><output id="competencyTotal">${competency??'—'}</output><span>/ 5</span></div>
+            <div class="grade-total grade-total-combined"><span>รวม</span><output id="combinedTotal" aria-live="polite">${combined??'—'}</output><span>/ 15</span></div>
+          </div>
         </div>
         <div class="grading-identity">
           <label><span>ชื่อผู้ทดลองหรือชื่อกลุ่ม</span><input data-grade-field="label" type="text" maxlength="200" value="${esc(record.label)}"></label>
@@ -1026,6 +1070,16 @@ function gradingPanel(lab) {
               </label>
             </article>`).join('')}
         </div>
+        <fieldset class="rubric-item competency-rubric">
+          <legend>สมรรถนะการปฏิบัติ <span>5 คะแนน</span></legend>
+          <p id="competencyHint">${esc(competencyDescriptors[lab.id-1])}</p>
+          <label><span>ระดับสมรรถนะ (1–5)</span>
+            <select id="competencyScore" aria-describedby="competencyHint">
+              <option value="">ยังไม่ประเมิน</option>
+              ${competencyLevels.map((level,i)=>'<option value="'+(i+1)+'" '+(competency===i+1?'selected':'')+'>'+(i+1)+' · '+esc(level)+'</option>').join('')}
+            </select>
+          </label>
+        </fieldset>
         <label class="grade-comments"><span>ข้อเสนอแนะสำหรับผู้ทดลอง</span><textarea data-grade-field="feedback" maxlength="4000" rows="4">${esc(record.feedback)}</textarea></label>
         <div class="grading-save-row"><button type="submit" class="action">บันทึกผลการตรวจ</button><p id="gradeSaveStatus" role="status">${entries.some(item=>item.id===record.id)?'มีฉบับที่บันทึกแล้วในเบราว์เซอร์นี้':''}</p></div>
       </form>
@@ -1053,12 +1107,17 @@ function onGradeInput(target) {
     const score = target.validity.valid && target.value!=='' ? target.valueAsNumber : null;
     record.scores[i] = Number.isFinite(score)?score:null;
     target.setAttribute('aria-invalid',String(!target.validity.valid));
-    byId('gradeTotal').textContent = gradingTotal(record.scores) ?? '—';
+  } else if (target.id==='competencyScore') {
+    record.competency = competencyScore(Number(target.value));
   } else if (target.hasAttribute('data-grade-field')) {
     record[target.dataset.gradeField] = target.value;
   } else {
     return;
   }
+  const {report,competency,combined} = gradeScores(record);
+  byId('gradeTotal').textContent = report ?? '—';
+  byId('competencyTotal').textContent = competency ?? '—';
+  byId('combinedTotal').textContent = combined ?? '—';
   byId('gradeSaveStatus').textContent = 'มีการแก้ไขที่ยังไม่ได้บันทึก';
 }
 
@@ -1098,7 +1157,8 @@ function saveGrade(event) {
     return;
   }
   gradeEntries = readGradeEntries();
-  const next = [...gradeEntries.filter(item=>item.id!==record.id),{...record,scores:[...record.scores]}];
+  const next = [...gradeEntries.filter(item=>item.id!==record.id),
+    {...record,scores:[...record.scores],competency:competencyScore(record.competency)}];
   try {
     localStorage.setItem(gradeStorageKey,JSON.stringify(next));
   } catch {
@@ -1107,23 +1167,27 @@ function saveGrade(event) {
   }
   gradeEntries = next;
   refreshGrading();
-  byId('gradeSaveStatus').textContent = gradingTotal(record.scores)===null
-    ? 'บันทึกร่างแล้ว กรอกครบทั้ง 4 หัวข้อเพื่อแสดงคะแนนรวม'
-    : 'บันทึกคะแนน '+gradingTotal(record.scores)+'/10 และข้อเสนอแนะแล้ว';
+  const {report,competency,combined} = gradeScores(record);
+  byId('gradeSaveStatus').textContent = combined!==null
+    ? 'บันทึกคะแนนรวม '+combined+'/15 แล้ว'
+    : 'บันทึกร่างแล้ว '+(report===null?'กรอกคะแนนรายงานทั้ง 4 หัวข้อ':'เลือกคะแนนสมรรถนะ')+
+      (report===null && competency===null?' และเลือกคะแนนสมรรถนะ':'')+' เพื่อแสดงคะแนนรวม';
   byId('gradeForm').querySelector('button[type="submit"]').focus();
 }
 
 function gradeExportRows(entries) {
   return [
     ['การทดลองที่','ชื่อการทดลอง','ชื่อผู้ทดลองหรือกลุ่ม','รหัสนักศึกษาหรือกลุ่ม',
-      ...gradeCriteria.map(([label,max])=>label+' / '+max),'คะแนนรวม / 10','สถานะการตรวจ','ข้อเสนอแนะ'],
+      ...gradeCriteria.map(([label,max])=>label+' / '+max),'คะแนนรวม / 10','สถานะการตรวจ','ข้อเสนอแนะ',
+      'สมรรถนะ / 5','คะแนนรวมทั้งหมด / 15'],
     ...entries.flatMap(record=>{
-      const total = gradingTotal(record.scores);
+      const {report,competency,combined} = gradeScores(record);
       const members = record.evidence?.members?.length ? record.evidence.members :
         [{name:record.label,id:record.studentId}];
       return members.map(member=>[
         record.labId,labs[record.labId-1].title,member.name,member.id,...record.scores,
-        total,total===null?'ยังตรวจไม่ครบ':'ตรวจครบ',record.feedback
+        report,report===null?'ยังตรวจรายงานไม่ครบ':competency===null?'รอประเมินสมรรถนะ':'ตรวจครบ',
+        record.feedback,competency,combined
       ]);
     })
   ];
