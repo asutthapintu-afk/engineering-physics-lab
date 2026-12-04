@@ -257,6 +257,10 @@ input[aria-invalid="true"] { border-color: #b02935; background: #fff3f4; }
 @media (max-width: 420px) {
   .grading-identity, .rubric-grid { grid-template-columns: 1fr; }
 }
+.teacher-hero { min-height: 0; margin-bottom: 18px; }
+.teacher-hero .hero-content { max-width: 100%; }
+.teacher-hero h1 { margin-bottom: 0; }
+.teacher-student-link { font-size: .87rem; min-height: 36px; white-space: nowrap; }
 
 </style>
   
@@ -661,411 +665,73 @@ function measure(lab, values) {
 </script>
 <script>
 'use strict';
-
-const gradeCriteria = [
-  ['ข้อมูลการทดลอง',3],
-  ['การวิเคราะห์และคำนวณ',3],
-  ['สรุปและวิจารณ์ผล',2],
-  ['คำถามท้ายการทดลอง',2]
-];
-
-const gradeDescriptors = [
-  [
-    'บันทึกแถบสีและค่าตัวต้านทานครบ ระบุย่าน สเกล และหน่วยของแรงดันและกระแส',
-    'ถอดรหัสแถบสีและแปลงค่าหน้าปัดตามย่านวัดได้ถูกต้อง พร้อมเปรียบเทียบกับค่าที่วัด',
-    'อธิบายความต่างของค่าที่ได้โดยเชื่อมกับค่าคลาดเคลื่อนของตัวต้านทานหรือการอ่านมิเตอร์',
-    'แสดงวิธีคิดรหัสสีและช่วงความคลาดเคลื่อน รวมถึงอธิบายการปรับศูนย์และวิธีต่อมิเตอร์'
-  ],
-  [
-    'บันทึก V และ I ตามลำดับแรงดัน และระบุหน่วยของกระแสกับค่าความต้านทานที่วัดโดยตรง',
-    'ใช้แกนและหน่วยถูกต้อง หาความชันของกราฟ V–I เพื่อหา R และคำนวณเปอร์เซ็นต์ความต่าง',
-    'เปรียบเทียบ R จากกราฟกับ R ที่วัดโดยตรง และอภิปรายความเป็นเชิงเส้นจากข้อมูลจริง',
-    'อธิบายการต่อวงจรที่เหมาะกับโจทย์และแสดงวิธีคำนวณความต้านทานในวงจรอนุกรม'
-  ],
-  [
-    'บันทึก V–I ของลวดทั้งสองวัสดุและลวดต่างขนาด พร้อมระบุความยาว เส้นผ่านศูนย์กลาง และหน่วย',
-    'หา R จากกราฟ V–I หา ρ จาก RA/ℓ และตีความความชันของกราฟ R กับ 1/A พร้อมหน่วย',
-    'แยกผลของชนิดวัสดุออกจากผลของขนาดลวด และอภิปรายความคลาดเคลื่อนด้วยข้อมูล',
-    'อธิบายแนวโน้มของ R และ ρ เมื่อเปลี่ยนขนาด และแสดงวิธีคำนวณสำหรับลวดทองแดง'
-  ],
-  [
-    'บันทึก I และ V ของตัวต้านทานแต่ละตัว รวมถึงค่าแหล่งจ่ายทั้งวงจรอนุกรมและขนาน',
-    'ตรวจสมดุลกระแสที่จุดต่อและแรงดันรอบลูป พร้อมใช้ทิศทาง เครื่องหมาย และหน่วยสอดคล้องกัน',
-    'เปรียบเทียบค่าที่วัดกับกฎจุดต่อและกฎวงรอบ พร้อมอธิบายสาเหตุของความแตกต่าง',
-    'กำหนดทิศกระแส เขียนสมการจุดต่อและวงรอบ และแก้หากระแสของวงจรโจทย์'
-  ],
-  [
-    'บันทึก R อ้างอิง, ℓ₁, ℓ₂ และ Rₓ ของแต่ละกรณี โดยระบุค่าที่วัดโดยตรงไว้ชัดเจน',
-    'คำนวณ Rₓ จากอัตราส่วนความยาว และเปรียบเทียบค่าความต้านทานรวมกับแบบอนุกรมและขนาน',
-    'เชื่อมผลกับเงื่อนไขสมดุล และอธิบายผลของตำแหน่งจุดเลื่อนหรือความต้านทานจุดสัมผัส',
-    'อธิบายความต่างระหว่างบริดจ์สมดุลกับไม่สมดุล และให้เหตุผลที่ค่าจากสองวิธีต่างกัน'
-  ],
-  [
-    'ระบุ R, C, ε และบันทึกเวลาแต่ละครั้งในช่วงอัดและคายประจุ พร้อมหน่วย',
-    'คำนวณเวลาเฉลี่ยและลอการิทึมเฉพาะค่าที่ใช้ได้ ใช้ความชันหา τ และ C แล้วเทียบค่าทฤษฎี',
-    'อภิปรายแนวโน้มการอัดและคายประจุจากกราฟ และอธิบายแหล่งความคลาดเคลื่อน',
-    'เชื่อมพฤติกรรมประจุและกระแสกับแรงดัน และเปรียบเทียบค่า C จากทั้งสองวิธี'
-  ],
-  [
-    'บันทึกมุมตกกระทบ มุมสะท้อน มุมหักเห และมุมวิกฤต พร้อมระบุแนวอ้างอิงและหน่วย',
-    'ใช้กฎของสเนลล์คำนวณดัชนีหักเหเฉลี่ย และคำนวณมุมวิกฤตเพื่อเทียบกับค่าที่วัด',
-    'อธิบายความสอดคล้องกับกฎการสะท้อนและหักเห รวมถึงความคลาดเคลื่อนในการอ่านมุม',
-    'ให้เหตุผลเมื่อเปลี่ยนตัวกลาง และอธิบายเงื่อนไขการเกิดมุมวิกฤต'
-  ],
-  [
-    'บันทึก s และ s′ ครบตามการทดลอง พร้อมหน่วยและจุดอ้างอิงในการวัดระยะ',
-    'ใช้สมการเลนส์บาง คำนวณ f รายครั้ง ค่าเฉลี่ย และเปอร์เซ็นต์ความคลาดเคลื่อน',
-    'เปรียบเทียบ f เฉลี่ยกับค่าอ้างอิง และอภิปรายผลของการจัดแนวหรือการเลือกภาพคมชัด',
-    'แสดงวิธีหาระยะภาพและอธิบายชนิด ทิศทาง และขนาดภาพเทียบกับวัตถุ'
-  ]
-];
-
-const gradeStorageKey = 'rmu.physics-lab.grading.v1';
-let gradeEntries = readGradeEntries();
-const workingGrades = new Map();
-const selectedGrades = new Map();
-const gradeFeedback = new Map();
-let gradeImportSequence = 0;
-
-function readGradeEntries() {
-  try {
-    const previous = JSON.parse(localStorage.getItem(gradeStorageKey) || '[]');
-    if (Array.isArray(previous)) return previous.filter(record=>
-      record && typeof record.id==='string' && Number.isInteger(record.labId) &&
-      record.labId>=1 && record.labId<=8 &&
-      typeof record.label==='string' && typeof record.studentId==='string' &&
-      typeof record.feedback==='string' && Array.isArray(record.scores) &&
-      gradeCriteria.length===record.scores.length
-    );
-  } catch {}
-  return [];
+const byId = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const jump = (id, view) => '#lab-'+id+'/'+view;
+function escapeHTML(raw) {
+  return String(raw ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+}
+const esc = escapeHTML;
+function renderFigure(figure) {
+  if (!figure) return '';
+  const [name,label,page] = figure;
+  const vector = vectorFigures.has(name);
+  const src = window.embeddedFigures?.[name] ?? 'figures/'+name+(vector?'.svg':'.png');
+  return '<figure class="lab-figure'+(vector?' lab-figure--vector':'')+'"><img src="'+src+'" loading="lazy" alt="'+esc(label)+'">'
+    +'<figcaption>'+esc(label)+' · คู่มือหน้า '+page+'</figcaption>'
+    +(vector?'<button type="button" class="secondary figure-zoom" data-figure-zoom aria-haspopup="dialog" aria-label="ขยายภาพ '+esc(label)+'">ขยายภาพ</button>':'')
+    +'</figure>';
+}
+function openFigure(button) {
+  const source = button.closest('figure').querySelector('img');
+  const dialog = byId('figureDialog');
+  byId('figureDialogTitle').textContent = source.alt;
+  byId('figureDialogImage').src = source.currentSrc || source.src;
+  dialog.showModal();
+  byId('figureDialogScroll').scrollLeft = 0;
+  dialog.addEventListener('close',()=>button.focus(),{once:true});
+}
+function csvLine(contents) {
+  return contents.map(raw=>{
+    let item = String(raw ?? '');
+    if (/^\s*[=+@-]/.test(item) && !Number.isFinite(Number(item))) item = "'"+item;
+    return '"'+item.replaceAll('"','""')+'"';
+  }).join(',');
+}
+function downloadLabCsv(filename,rows) {
+  const blob = new Blob(['\uFEFF',rows.map(csvLine).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderLabNavigation(labId,view) {
+  byId('navigation').innerHTML = labs.map(lab=>
+    '<a href="'+jump(lab.id,view)+'" '+(lab.id===labId?'aria-current="page"':'')+'>'
+    +'<span class="lab-num" aria-hidden="true">'+pad(lab.id)+'</span><span>'+esc(lab.short)+'</span></a>').join('');
+  byId('mobileLab').innerHTML = labs.map(lab=>
+    '<option value="'+lab.id+'" '+(lab.id===labId?'selected':'')+'>'
+    +pad(lab.id)+' · '+esc(lab.short)+'</option>').join('');
 }
 
-function gradingTotal(scores) {
-  if (scores.length!==gradeCriteria.length ||
-      scores.some((score,i)=>!Number.isFinite(score) || score<0 || score>gradeCriteria[i][1])) return null;
-  return Math.round(scores.reduce((sum,score)=>sum+score,0)*100)/100;
-}
-
-function blankGrade(labId) {
-  return {id:crypto.randomUUID(),labId,label:'',studentId:'',scores:gradeCriteria.map(()=>null),feedback:''};
-}
-
-function selectGrade(labId, id) {
-  const existing = gradeEntries.find(record=>record.id===id && record.labId===labId);
-  if (existing && !workingGrades.has(id)) {
-    workingGrades.set(id,{...existing,scores:[...existing.scores]});
-  }
-  if (!id || !workingGrades.has(id) || workingGrades.get(id).labId!==labId) {
-    const draft = blankGrade(labId);
-    workingGrades.set(draft.id,draft);
-    id = draft.id;
-  }
-  selectedGrades.set(labId,id);
-  return workingGrades.get(id);
-}
-
-function workingGrade(labId) {
-  const id = selectedGrades.get(labId);
-  return workingGrades.get(id) || selectGrade(labId);
-}
-
-function parseLabCsv(text) {
-  const rows = [];
-  let row = [], value = '', quoted = false, closed = false;
-  const finishCell = ()=>{
-    row.push(value);
-    value = '';
-    closed = false;
-  };
-  const finishRow = ()=>{
-    finishCell();
-    rows.push(row);
-    row = [];
-  };
-  const input = text.replace(/^\uFEFF/,'');
-  for (let i=0;i<input.length;i++) {
-    const char = input[i];
-    if (quoted) {
-      if (char==='"' && input[i+1]==='"') {
-        value += '"';
-        i++;
-      } else if (char==='"') {
-        quoted = false;
-        closed = true;
-      } else {
-        value += char;
-      }
-      continue;
-    }
-    if (char===',') finishCell();
-    else if (char==='\n' || char==='\r') {
-      finishRow();
-      if (char==='\r' && input[i+1]==='\n') i++;
-    } else if (char==='"' && !value && !closed) quoted = true;
-    else if (char==='"' || closed) throw new Error('รูปแบบ CSV ไม่สมบูรณ์ กรุณาดาวน์โหลดจากแบบบันทึกผลอีกครั้ง');
-    else value += char;
-  }
-  if (quoted) throw new Error('ไฟล์ CSV มีข้อความที่ปิดเครื่องหมายคำพูดไม่ครบ');
-  if (value || row.length || closed) finishRow();
-  return rows;
-}
-
-function reviewLabCsv(text) {
-  const rows = parseLabCsv(text);
-  const lab = labs.find(item=>item.title===rows[0]?.[0]);
-  if (!lab) throw new Error('กรุณาเลือกไฟล์ CSV ที่ดาวน์โหลดจากแบบบันทึกผลของเว็บนี้');
-  let cursor = 1;
-  function expect(label) {
-    const row = rows[cursor++];
-    if (row?.[0]!==label) throw new Error('โครงสร้างไฟล์ไม่ตรงกับแบบบันทึกผลของบทนี้ กรุณาใช้ CSV ที่ดาวน์โหลดจากเว็บ');
-    return row;
-  }
-  function section(title) {
-    while (cursor<rows.length && rows[cursor].every(cell=>!cell.trim())) cursor++;
-    return expect(title);
-  }
-  const date = expect('วันที่ทดลอง')[1] || '';
-  const program = expect('สาขาวิชา')[1] || '';
-  const faculty = expect('คณะ')[1] || '';
-  const teacher = expect('อาจารย์ผู้สอน')[1] || '';
-  const members = Array.from({length:5},(_,i)=>{
-    const [,name='',id=''] = expect('สมาชิก '+(i+1));
-    return {name,id};
-  }).filter(member=>member.name.trim() || member.id.trim());
-  const counters = {data:0,dataMax:0,questions:0,questionsMax:lab.questions.length};
-  const metrics = measure(lab,{}).metrics;
-  const groups = lab.blocks.map(group=>{
-    section(group.heading);
-    const fields = (group.fields || []).map(([,label])=>expect(label));
-    const tables = group.tables.map(table=>{
-      expect(table.title);
-      const header = expect(lab.rowHeads[table.id] || 'ครั้งที่');
-      const body = table.rows.map(expected=>{
-        const row = rows[cursor++];
-        if (!row || (row[0]!==expected &&
-            (!expected.trim() || !row[0]?.trim() || Number(expected)!==Number(row[0])))) {
-          throw new Error('อ่านแถวของตาราง '+table.title+' ไม่ได้ กรุณาใช้ CSV ต้นฉบับ');
-        }
-        table.columns.forEach((column,index)=>{
-          if (column[3]!=='out') {
-            counters.dataMax++;
-            if (row[index+1]?.trim()) counters.data++;
-          }
-        });
-        return row;
-      });
-      return {title:table.title,header,body};
-    });
-    const calculated = (metrics[group.metrics] || []).map(([label])=>expect(label));
-    const notes = group.notes.map(label=>expect(label));
-    return {heading:group.heading,fields,tables,calculated,notes};
-  });
-  section('คำถามท้ายการทดลอง');
-  const answers = lab.questions.map(question=>{
-    const answer = expect(question);
-    if (answer[1]?.trim()) counters.questions++;
-    return answer;
-  });
-  return {labId:lab.id,date,program,faculty,teacher,members,counters,groups,answers};
-}
-
-function evidencePairs(rows, valueIndex=1) {
-  if (!rows.length) return '';
-  return '<dl class="evidence-pairs">'+rows.map(row=>
-    '<div><dt>'+esc(row[0])+'</dt><dd>'+esc(row[valueIndex] || '—')+
-    (valueIndex===2 && row[valueIndex] && row[1]?' '+esc(row[1]):'')+'</dd></div>'
-  ).join('')+'</dl>';
-}
-
-function evidenceTable({title,header,body}) {
-  return '<h4>'+esc(title)+'</h4><div class="table-frame" tabindex="0" role="region" aria-label="'+esc(title)+'"><table><thead><tr>'+
-    header.map(cell=>'<th scope="col">'+esc(cell)+'</th>').join('')+'</tr></thead><tbody>'+
-    body.map(row=>'<tr>'+header.map((_,i)=>i===0?'<th scope="row">'+esc(row[i])+'</th>':'<td>'+esc(row[i]||'—')+'</td>').join('')+'</tr>').join('')+
-    '</tbody></table></div>';
-}
-
-function gradingEvidence(evidence, lab) {
-  if (!evidence) return '';
-  const {counters,members,groups,answers} = evidence;
-  const identity = [
-    ['วันที่ทดลอง',evidence.date],['สาขาวิชา',evidence.program],['คณะ',evidence.faculty],
-    ...members.map((member,i)=>['สมาชิก '+(i+1),[member.name,member.id].filter(Boolean).join(' · ')])
-  ].filter(([,value])=>value);
-  return '<section class="card grading-evidence"><h2>ผลงานจาก CSV</h2><div class="grading-coverage">'+
-    '<span>ข้อมูลที่กรอก <strong>'+counters.data+'/'+counters.dataMax+' ช่อง</strong></span>'+
-    '<span>คำตอบท้ายบท <strong>'+counters.questions+'/'+counters.questionsMax+' ข้อ</strong></span></div>'+
-    '<details open><summary>รายละเอียดผลงาน</summary>'+evidencePairs(identity)+
-    groups.map(group=>'<section class="evidence-block"><h3>'+esc(group.heading)+'</h3>'+
-      evidencePairs(group.fields,2)+group.tables.map(evidenceTable).join('')+
-      evidencePairs(group.calculated,2)+evidencePairs(group.notes)+'</section>').join('')+
-    '<section class="evidence-block"><h3>คำถามท้ายการทดลอง</h3>'+evidencePairs(answers)+questionSource(lab)+'</section></details></section>';
-}
-
-function gradeChoiceLabel(record) {
-  const total = gradingTotal(record.scores);
-  const identity = [record.studentId,record.label].filter(Boolean).join(' · ') || 'งานยังไม่ระบุชื่อ';
-  return identity+' ('+(total===null?'แบบร่าง':total+'/10')+')';
-}
-
-function gradingPanel(lab) {
-  const record = workingGrade(lab.id);
-  const entries = gradeEntries.filter(item=>item.labId===lab.id);
-  const drafts = [...workingGrades.values()].filter(item=>
-    item.labId===lab.id && !entries.some(entry=>entry.id===item.id) &&
-    (item.label || item.studentId || item.feedback || item.evidence || item.scores.some(score=>score!==null))
-  );
-  const available = [...entries,...drafts];
-  const total = gradingTotal(record.scores);
-  const message = gradeFeedback.get(lab.id) || {};
-  return `
-    <div class="grading-page stack">
-      <section class="card grading-command" aria-labelledby="gradingTitle">
-        <div class="grading-command-top">
-          <div><h2 id="gradingTitle">ตรวจปฏิบัติการ</h2><p>นำเข้า CSV จากแบบบันทึกผล หรือเพิ่มงานที่ส่งเป็นกระดาษหรือ PDF</p></div>
-          <button type="button" class="secondary" id="exportGrades" ${gradeEntries.length?'':'disabled'}>ส่งออกคะแนนรวม CSV</button>
-        </div>
-        <div class="grading-actions">
-          <label><span>ไฟล์บันทึกผล CSV</span><input type="file" id="submissionFile" accept=".csv,text/csv"></label>
-          <label><span>งานที่บันทึกในบทนี้</span><select id="savedGrade">
-            <option value="" ${available.some(item=>item.id===record.id)?'':'selected'}>งานใหม่</option>
-            ${available.map(item=>'<option value="'+esc(item.id)+'" '+(item.id===record.id?'selected':'')+'>'+esc(gradeChoiceLabel(item))+'</option>').join('')}
-          </select></label>
-          <button type="button" class="secondary" id="newGrade">เพิ่มงานใหม่</button>
-        </div>
-        <p class="grading-local">ไฟล์ที่นำเข้าและคะแนนเก็บในเบราว์เซอร์นี้ อาจารย์เป็นผู้ให้คะแนนทุกหัวข้อ</p>
-        <p id="gradeMessage" role="status" aria-live="polite" data-error="${message.error===true}">${esc(message.text)}</p>
-      </section>
-      <div class="grading-details${record.evidence?' grading-details--evidence':''}">
-      <form id="gradeForm" class="card" aria-labelledby="rubricTitle">
-        <div class="grading-score-head">
-          <h2 id="rubricTitle">เกณฑ์ให้คะแนน</h2>
-          <div class="grade-total"><span>คะแนนรวม</span><output id="gradeTotal" aria-live="polite">${total===null?'—':total}</output><span> / 10</span></div>
-        </div>
-        <div class="grading-identity">
-          <label><span>ชื่อผู้ทดลองหรือชื่อกลุ่ม</span><input data-grade-field="label" type="text" maxlength="200" value="${esc(record.label)}"></label>
-          <label><span>รหัสนักศึกษาหรือเลขกลุ่ม</span><input data-grade-field="studentId" type="text" maxlength="100" value="${esc(record.studentId)}"></label>
-        </div>
-        <p class="grading-local">กรอกได้ถึง 2 ตำแหน่งทศนิยม ช่องว่างหมายถึงยังไม่ตรวจ</p>
-        <div class="rubric-grid">
-          ${gradeCriteria.map(([label,max],i)=>`
-            <article class="rubric-item">
-              <h3>${esc(label)} <span>${max} คะแนน</span></h3>
-              <p id="gradeHint${i}">${esc(gradeDescriptors[lab.id-1][i])}</p>
-              <label><span>คะแนนที่ให้ <span class="sr-only">${esc(label)}</span></span>
-                <input data-grade-score="${i}" type="number" inputmode="decimal" min="0" max="${max}" step="0.01" aria-describedby="gradeHint${i}" value="${esc(record.scores[i]??'')}">
-              </label>
-            </article>`).join('')}
-        </div>
-        <label class="grade-comments"><span>ข้อเสนอแนะสำหรับผู้ทดลอง</span><textarea data-grade-field="feedback" maxlength="4000" rows="4">${esc(record.feedback)}</textarea></label>
-        <div class="grading-save-row"><button type="submit" class="action">บันทึกผลการตรวจ</button><p id="gradeSaveStatus" role="status">${entries.some(item=>item.id===record.id)?'มีฉบับที่บันทึกแล้วในเบราว์เซอร์นี้':''}</p></div>
-      </form>
-      ${gradingEvidence(record.evidence,lab)}</div>
-    </div>`;
-}
-
-function gradingMessage(labId,text,error=false) {
-  gradeFeedback.set(labId,{text,error});
-  const element = byId('gradeMessage');
-  if (element && activeLab.id===labId) {
-    element.textContent = text;
-    element.dataset.error = String(error);
-  }
-}
-
-function refreshGrading() {
-  byId('view').innerHTML = gradingPanel(activeLab);
-}
-
-function onGradeInput(target) {
-  const record = workingGrade(activeLab.id);
-  if (target.hasAttribute('data-grade-score')) {
-    const i = Number(target.dataset.gradeScore);
-    const score = target.validity.valid && target.value!=='' ? target.valueAsNumber : null;
-    record.scores[i] = Number.isFinite(score)?score:null;
-    target.setAttribute('aria-invalid',String(!target.validity.valid));
-    byId('gradeTotal').textContent = gradingTotal(record.scores) ?? '—';
-  } else if (target.hasAttribute('data-grade-field')) {
-    record[target.dataset.gradeField] = target.value;
-  } else {
-    return;
-  }
-  byId('gradeSaveStatus').textContent = 'มีการแก้ไขที่ยังไม่ได้บันทึก';
-}
-
-async function importGradeFile(file) {
-  const request = ++gradeImportSequence;
-  const startingLab = activeLab.id;
-  try {
-    if (file.size>512000) throw new Error('ไฟล์ใหญ่เกินขนาดที่รองรับ (500 KB)');
-    const text = await file.text();
-    if (request!==gradeImportSequence || activeView!=='check') return;
-    const evidence = reviewLabCsv(text);
-    const {labId,members} = evidence;
-    const evidenceKey = JSON.stringify(evidence);
-    const duplicate = [...workingGrades.values(),...gradeEntries].find(item=>
-      item.labId===labId && item.evidence && JSON.stringify(item.evidence)===evidenceKey
-    );
-    const record = duplicate ? selectGrade(labId,duplicate.id) : selectGrade(labId);
-    if (!duplicate) {
-      record.label = members.map(member=>member.name).filter(Boolean).join(' / ').slice(0,200);
-      record.studentId = members.map(member=>member.id).filter(Boolean).join(' / ').slice(0,100);
-      record.evidence = evidence;
-    }
-    gradingMessage(labId,duplicate?'เปิดงานที่เคยนำเข้าแล้ว':'อ่านไฟล์แล้ว ตรวจรายละเอียดผลงานและกรอกคะแนนได้');
-    if (labId!==activeLab.id) location.hash = jump(labId,'check');
-    else refreshGrading();
-  } catch (error) {
-    if (request===gradeImportSequence) gradingMessage(startingLab,error.message || 'อ่านไฟล์ CSV ไม่ได้',true);
-  }
-}
-
-function saveGrade(event) {
-  event.preventDefault();
-  const record = workingGrade(activeLab.id);
-  if (!record.label.trim() && !record.studentId.trim()) {
-    byId('gradeSaveStatus').textContent = 'กรอกชื่อผู้ทดลอง ชื่อกลุ่ม หรือรหัสก่อนบันทึก';
-    event.target.querySelector('[data-grade-field="label"]').focus();
-    return;
-  }
-  gradeEntries = readGradeEntries();
-  const next = [...gradeEntries.filter(item=>item.id!==record.id),{...record,scores:[...record.scores]}];
-  try {
-    localStorage.setItem(gradeStorageKey,JSON.stringify(next));
-  } catch {
-    byId('gradeSaveStatus').textContent = 'บันทึกไม่สำเร็จ เบราว์เซอร์อาจปิดการบันทึกหรือพื้นที่เต็ม';
-    return;
-  }
-  gradeEntries = next;
-  refreshGrading();
-  byId('gradeSaveStatus').textContent = gradingTotal(record.scores)===null
-    ? 'บันทึกร่างแล้ว กรอกครบทั้ง 4 หัวข้อเพื่อแสดงคะแนนรวม'
-    : 'บันทึกคะแนน '+gradingTotal(record.scores)+'/10 และข้อเสนอแนะแล้ว';
-  byId('gradeForm').querySelector('button[type="submit"]').focus();
-}
-
-function gradeExportRows(entries) {
-  return [
-    ['การทดลองที่','ชื่อการทดลอง','ชื่อผู้ทดลองหรือกลุ่ม','รหัสนักศึกษาหรือกลุ่ม',
-      ...gradeCriteria.map(([label,max])=>label+' / '+max),'คะแนนรวม / 10','สถานะการตรวจ','ข้อเสนอแนะ'],
-    ...entries.flatMap(record=>{
-      const total = gradingTotal(record.scores);
-      const members = record.evidence?.members?.length ? record.evidence.members :
-        [{name:record.label,id:record.studentId}];
-      return members.map(member=>[
-        record.labId,labs[record.labId-1].title,member.name,member.id,...record.scores,
-        total,total===null?'ยังตรวจไม่ครบ':'ตรวจครบ',record.feedback
-      ]);
-    })
-  ];
+function questionSource(lab) {
+  if (!lab.questionSource) return '';
+  const source = document.querySelector('.manual-source')?.href;
+  return renderFigure(kirchhoffFigure)+(source
+    ? '<div class="notice"><p>'+esc(lab.questionSource)+'</p>'
+      +'<a href="'+source+'#page=24" target="_blank" rel="noopener noreferrer">เปิดคู่มือ PDF เพื่อดูวงจรโจทย์</a></div>'
+    : '');
 }
 
 </script>
 <script>
 'use strict';
-const byId = id => document.getElementById(id);
-const pad = n => String(n).padStart(2,'0');
-const jump = (id, view) => '#lab-'+id+'/'+view;
+const sourceManual = document.querySelector('.manual-source')?.href;
+const sourceForm = document.querySelector('.form-source')?.href;
 const storageKey = 'rmu.physics-lab.v1';
 let saved = {};
 let storageAvailable = true;
@@ -1083,14 +749,12 @@ let statusTimer;
 let lastRoute = '';
 let resizeObserver;
 
-function escapeHTML(raw) {
-  return String(raw ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
-}
-const esc = escapeHTML;
 const renderList = (items,ordered=false) => {
   const tag = ordered?'ol':'ul';
   return '<'+tag+'>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</'+tag+'>';
 };
+const sourceLinks = (lab) => sourceManual && sourceForm ? '<a href="'+sourceManual+'#page='+parseInt(lab.pages[0],10)+'" target="_blank" rel="noopener noreferrer">คู่มือต้นฉบับ หน้า '+lab.pages[0]+'</a>'
+  +'<a href="'+sourceForm+'#page='+parseInt(lab.pages[1],10)+'" target="_blank" rel="noopener noreferrer">แบบบันทึกต้นฉบับ หน้า '+lab.pages[1]+'</a>' : '';
 function applyFieldDefaults(lab, draft) {
   for (const group of lab.blocks) {
     for (const [key,, ,initial] of group.fields || []) {
@@ -1100,7 +764,11 @@ function applyFieldDefaults(lab, draft) {
   return draft;
 }
 function route() {
-  const match = location.hash.match(/^#lab-([1-8])\/(guide|report|check)$/);
+  if (/^#lab-[1-8]\/check$/.test(location.hash)) {
+    location.replace(new URL('teacher.html'+location.hash,location.href).href);
+    return;
+  }
+  const match = location.hash.match(/^#lab-([1-8])\/(guide|report)$/);
   if (!match && location.hash && !lastRoute) {
     history.replaceState(null,'',jump(1,'guide'));
   } else if (!match && lastRoute) {
@@ -1124,17 +792,14 @@ function route() {
 }
 function render() {
   const lab = activeLab;
-  byId('navigation').innerHTML = labs.map(item=>'<a href="'+jump(item.id,activeView)+'" '+(item===lab?'aria-current="page"':'')+'>'
-    +'<span class="lab-num" aria-hidden="true">'+pad(item.id)+'</span><span>'+esc(item.short)+'</span></a>').join('');
-  byId('mobileLab').innerHTML = labs.map(item=>'<option value="'+item.id+'" '+(item===lab?'selected':'')+'>'
-    +pad(item.id)+' · '+esc(item.short)+'</option>').join('');
+  renderLabNavigation(lab.id,activeView);
   byId('hero').innerHTML = '<header class="hero"><div class="hero-content">'
     +'<p class="hero-meta">การทดลองที่ '+pad(lab.id)+' · '+esc(lab.tag)+'</p>'
     +'<h1 id="labHeading" tabindex="-1">'+esc(lab.title)+'</h1><p>'+esc(lab.intro)+'</p></div>'
     +'<canvas id="heroArt" aria-hidden="true" width="380" height="185"></canvas></header>';
-  byId('tabs').innerHTML = [['guide','คู่มือการทดลอง'],['report','บันทึกผลการทดลอง'],['check','สำหรับอาจารย์']].map(([key,label])=>
+  byId('tabs').innerHTML = [['guide','คู่มือการทดลอง'],['report','บันทึกผลการทดลอง']].map(([key,label])=>
     '<a href="'+jump(lab.id,key)+'" '+(activeView===key?'aria-current="page"':'')+'>'+label+'</a>').join('');
-  const views = {guide,report,check:gradingPanel};
+  const views = {guide,report};
   byId('view').innerHTML = views[activeView](lab);
   resizeObserver?.disconnect();
   if (activeView==='report') {
@@ -1166,30 +831,7 @@ function guide(lab) {
     +'<aside class="stack guide-side"><section class="card"><h2>วัตถุประสงค์</h2>'+renderList(lab.goals)+'</section>'
     +'<section class="card"><h2>อุปกรณ์</h2>'+renderList(lab.gear)+'</section>'
     +'<section class="card jump"><h2>ในบทนี้</h2><a href="#theory">หลักการและสมการ</a><a href="#procedure">วิธีทดลอง</a>'
-    +'<a href="#guideQuestions">คำถามท้ายการทดลอง</a>'+'</section></aside></div>';
-}
-function renderFigure(figure) {
-  if (!figure) return '';
-  const [name,label,page] = figure;
-  const vector = vectorFigures.has(name);
-  const src = window.embeddedFigures?.[name] ?? 'figures/'+name+(vector?'.svg':'.png');
-  return '<figure class="lab-figure'+(vector?' lab-figure--vector':'')+'"><img src="'+src+'" loading="lazy" alt="'+esc(label)+'">'
-    +'<figcaption>'+esc(label)+' · คู่มือหน้า '+page+'</figcaption>'
-    +(vector?'<button type="button" class="secondary figure-zoom" data-figure-zoom aria-haspopup="dialog" aria-label="ขยายภาพ '+esc(label)+'">ขยายภาพ</button>':'')
-    +'</figure>';
-}
-function openFigure(button) {
-  const source = button.closest('figure').querySelector('img');
-  const dialog = byId('figureDialog');
-  byId('figureDialogTitle').textContent = source.alt;
-  byId('figureDialogImage').src = source.currentSrc || source.src;
-  dialog.showModal();
-  byId('figureDialogScroll').scrollLeft = 0;
-  dialog.addEventListener('close',()=>button.focus(),{once:true});
-}
-function questionSource(lab) {
-  if (!lab.questionSource) return '';
-  return renderFigure(kirchhoffFigure);
+    +'<a href="#guideQuestions">คำถามท้ายการทดลอง</a>'+sourceLinks(lab)+'</section></aside></div>';
 }
 function textValue(key) {
   return typeof values[key]==='string' ? values[key] : '';
@@ -1284,24 +926,6 @@ function save() {
     byId('saveStatus').textContent = 'บันทึกฉบับร่างไม่ได้ กรุณาดาวน์โหลดผลก่อนปิดหน้า';
   }
 }
-function csvLine(contents) {
-  return contents.map(raw=>{
-    let item = String(raw ?? '');
-    if (/^\s*[=+@-]/.test(item) && !Number.isFinite(Number(item))) item = "'"+item;
-    return '"'+item.replaceAll('"','""')+'"';
-  }).join(',');
-}
-function downloadLabCsv(filename,rows) {
-  const blob = new Blob(['\uFEFF',rows.map(csvLine).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 function exportCsv() {
   const lab = activeLab;
   const rows = [[lab.title],['วันที่ทดลอง',textValue('date')],['สาขาวิชา',textValue('program')],
@@ -1342,10 +966,6 @@ window.addEventListener('afterprint',()=>{
   }
 });
 byId('view').addEventListener('input',event=>{
-  if (activeView==='check') {
-    onGradeInput(event.target);
-    return;
-  }
   const key = event.target.dataset.field;
   if (!key) return;
   const invalid = event.target.validity.rangeUnderflow || event.target.validity.rangeOverflow || event.target.validity.badInput;
@@ -1360,31 +980,6 @@ byId('view').addEventListener('click',event=>{
   if (event.target.id==='exportCsv') exportCsv();
   if (event.target.id==='printReport') window.print();
   if (event.target.hasAttribute('data-figure-zoom')) openFigure(event.target);
-  if (event.target.id==='newGrade') {
-    selectGrade(activeLab.id);
-    gradingMessage(activeLab.id,'');
-    refreshGrading();
-    byId('gradeForm').querySelector('[data-grade-field="label"]').focus();
-  }
-  if (event.target.id==='exportGrades') {
-    downloadLabCsv('Physics_Lab_Grades.csv',gradeExportRows(gradeEntries));
-  }
-});
-byId('view').addEventListener('change',event=>{
-  if (event.target.id==='submissionFile') {
-    const file = event.target.files[0];
-    event.target.value = '';
-    if (file) importGradeFile(file);
-  }
-  if (event.target.id==='savedGrade') {
-    selectGrade(activeLab.id,event.target.value);
-    gradingMessage(activeLab.id,'');
-    refreshGrading();
-    byId('savedGrade').focus();
-  }
-});
-byId('view').addEventListener('submit',event=>{
-  if (event.target.id==='gradeForm') saveGrade(event);
 });
 byId('mobileLab').addEventListener('change',event=>{ location.hash = jump(event.target.value,activeView); });
 window.addEventListener('hashchange',route);
