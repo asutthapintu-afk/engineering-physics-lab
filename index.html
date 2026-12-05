@@ -226,7 +226,8 @@ input.in:disabled,select.in:disabled,textarea.in:disabled{opacity:1;color:var(--
 .gchecks b{display:block}.gchecks span{color:var(--mut);font-size:14px}
 .gser{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.gser button{font:600 15px Sarabun,sans-serif;min-height:40px;padding:4px 12px;border-radius:999px;border:2px solid var(--sc);background:var(--bg);color:var(--ink);cursor:pointer}.gser button.on{background:var(--sc);color:#fff}
 .ggrp{font:600 16px "Bai Jamjuree",sans-serif;margin:12px 0 0}
-.scw{display:inline-flex;align-items:center;gap:4px;width:100%}.scw .in{flex:1 1 auto}.mk{font-size:13px;white-space:nowrap;font-weight:600}.mk.ok{color:var(--ok)}.mk.no{color:var(--warn)}input.in.okb,select.in.okb{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}input.in.nob,select.in.nob{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.scw{display:inline-flex;align-items:center;gap:4px;width:100%}.scw .in{flex:1 1 auto}.scw select.in{min-width:6.5em}.mk{font-size:13px;white-space:nowrap;font-weight:600}.mk.ok{color:var(--ok)}.mk.no{color:var(--warn)}input.in.okb,select.in.okb{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}input.in.nob,select.in.nob{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.rmini{width:150px;margin:0 0 4px}.rmini svg{width:100%;height:auto;max-height:46px;display:block}
 .ckbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 14px}
 .gated.locked>*{display:none!important}
 .gated.locked::before{content:"กราฟและผลคำนวณจากระบบจะแสดงให้เทียบหลังส่งกราฟที่เขียนเอง";display:block;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--mut);font-size:15px;margin:10px 0}
@@ -361,7 +362,7 @@ MAN[1]=()=>String.raw`
 <h4>ตัวต้านทานและการอ่านรหัสแถบสี</h4>
 <p>ตัวต้านทาน (resistor) ทำหน้าที่จำกัดกระแสในวงจร ความต้านทานมีหน่วยโวลต์ต่อแอมแปร์ หรือโอห์ม (Ω) ค่าความต้านทานพิมพ์เป็นแถบสีบนตัวต้านทาน</p>
 <div class="scroll"><table class="t"><thead><tr><th>สี</th><th>ตัวเลข</th><th>ตัวคูณ</th><th>ค่าคลาดเคลื่อน</th></tr></thead><tbody>${COL.map(c=>`<tr><td class="l"><span class="swatch" style="background:${c[1]}"></span>${c[0]}</td><td>${c[2]??'–'}</td><td>10${sup(c[3])}</td><td>${c[4]===null?'–':'±'+c[4]+' %'}</td></tr>`).join('')}</tbody></table></div>
-<p><b>แบบ 4 แถบ:</b> แถบที่ 1 และ 2 เป็นตัวเลขหลักที่ 1 และ 2 แถบที่ 3 เป็นตัวคูณ \(10^n\) แถบที่ 4 เป็นค่าคลาดเคลื่อน เช่น แดง-ดำ-ทอง-ทอง \(=20\times10^{-1}=2.0\ \Omega\pm5\%\)<br><b>แบบ 5 แถบ:</b> แถบที่ 1–3 เป็นตัวเลข 3 หลัก แถบที่ 4 เป็นตัวคูณ แถบที่ 5 เป็นค่าคลาดเคลื่อน เช่น เขียว-ดำ-ส้ม-เงิน-น้ำตาล \(=503\times10^{-2}=5.03\ \Omega\pm1\%\)</p>
+<p><b>การวางตัวต้านทานก่อนอ่าน:</b> หันแถบค่าคลาดเคลื่อน (ทอง เงิน หรือแถบที่อยู่ห่างจากกลุ่มแถบอื่น) ไว้ทางขวา แล้วอ่านจากซ้ายไปขวา นับจำนวนแถบเพื่อรู้ว่าเป็นแบบ 4 หรือ 5 แถบ<br><b>แบบ 4 แถบ:</b> แถบที่ 1 และ 2 เป็นตัวเลขหลักที่ 1 และ 2 แถบที่ 3 เป็นตัวคูณ \(10^n\) แถบที่ 4 เป็นค่าคลาดเคลื่อน เช่น แดง-ดำ-ทอง-ทอง \(=20\times10^{-1}=2.0\ \Omega\pm5\%\)<br><b>แบบ 5 แถบ:</b> แถบที่ 1–3 เป็นตัวเลข 3 หลัก แถบที่ 4 เป็นตัวคูณ แถบที่ 5 เป็นค่าคลาดเคลื่อน (แบบ 5 แถบมักเป็นตัวต้านทานความแม่นยำสูง ±1% หรือ ±2%) เช่น เขียว-ดำ-ส้ม-เงิน-น้ำตาล \(=503\times10^{-2}=5.03\ \Omega\pm1\%\)</p>
 <div class="sim" id="decoder"><div class="ctl"><b>ฝึกอ่านแถบสี</b> <span class="small">เลือกสีของแต่ละแถบ แล้วคำนวณค่าเอง ก่อนกดตรวจ</span><label><input type="checkbox" id="dec5"> แบบ 5 แถบ</label></div><div id="decSvg"></div><div class="ctl" id="decSel"></div><div class="big" id="decOut">—</div></div>
 <h3>อุปกรณ์</h3><ol><li>มัลติมิเตอร์แบบเข็ม 1 เครื่อง</li><li>แหล่งจ่ายไฟฟ้ากระแสตรง 0–12 V 1 เครื่อง</li><li>แผงทดลองวงจรไฟฟ้ากระแสตรงและสายต่อวงจร 1 ชุด</li><li>ตัวต้านทานค่าต่าง ๆ อย่างน้อย 5 ตัว และตัวต้านทาน 500 Ω, 1 kΩ</li></ol>
 <div class="part"><h3>ตอนที่ 1 การใช้มัลติมิเตอร์วัดความต้านทาน</h3>
@@ -711,21 +712,22 @@ const DCV=[['0.1','0.1 V'],['0.5','0.5 V'],['2.5','2.5 V'],['10','10 V'],['50','
 const DCA=[['0.05','50 µA'],['2.5','2.5 mA'],['25','25 mA'],['250','250 mA']];
 REC[1]=()=>{
  const yn=[['ใช่','ใช่'],['ไม่ใช่','ไม่ใช่']];
- const r1=[0,1,2,3,4].map(i=>`<tr><td>${i+1}</td><td class="l"><div style="display:flex;gap:4px;min-width:24em">${[0,1,2,3].map(j=>sel(`e1.b.${i}.${j}`,ALLC,`สีแถบที่ ${j+1} ตัวที่ ${i+1}`)).join('')}</div></td>`
-  +cscf(`e1.n.${i}.0`,1,'t1',()=>{const c=bandCol(i,0);return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 1'})
-  +cscf(`e1.n.${i}.1`,1,'t1',()=>{const c=bandCol(i,1);return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 2'})
-  +cscf(`e1.n.${i}.2`,1,'t1',()=>{const c=bandCol(i,2);return c?10**c[3]:NaN},{tol:1e-6,al:'ตัวคูณ'})
-  +cscf(`e1.n.${i}.3`,1,'t1',()=>{const c=bandCol(i,3);return c&&c[4]!==null?c[4]:NaN},{abs:0,al:'ค่าคลาดเคลื่อน %'})
+ const r1=[0,1,2,3,4].map(i=>`<tr><td>${i+1}</td><td>${sel('e1.t.'+i,[['4','4 แถบ'],['5','5 แถบ']],'ชนิดตัวต้านทาน ตัวที่ '+(i+1))}</td><td class="l"><div class="rmini" data-rmini="${i}"></div><div style="display:flex;gap:4px;min-width:29em">${[0,1,2,3,4].map(j=>`<span${j===4?` data-b5="${i}"`:''} style="flex:1">${sel(`e1.b.${i}.${j}`,ALLC,`สีแถบที่ ${j+1} ตัวที่ ${i+1}`)}</span>`).join('')}</div></td>`
+  +cscf(`e1.n.${i}.0`,1,'t1',()=>{const c=bandCol(i,'d1');return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 1'})
+  +cscf(`e1.n.${i}.1`,1,'t1',()=>{const c=bandCol(i,'d2');return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 2'})
+  +`<td><span data-n5="${i}">`+scf(`e1.n.${i}.4`,1,'t1',()=>{if(!e1five(i))return NaN;const c=bandCol(i,'d3');return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 3'})+`</span><span data-n4="${i}" class="small">ไม่มี</span></td>`
+  +cscf(`e1.n.${i}.2`,1,'t1',()=>{const c=bandCol(i,'mul');return c?10**c[3]:NaN},{tol:1e-6,al:'ตัวคูณ'})
+  +cscf(`e1.n.${i}.3`,1,'t1',()=>{const c=bandCol(i,'tol');return c&&c[4]!==null?c[4]:NaN},{abs:0,al:'ค่าคลาดเคลื่อน %'})
   +cscf('e1.R.'+i,1,'t1',()=>e1R(i),{tol:0.005,al:'ค่าความต้านทานตามแถบสี'})
   +ci('e1.m.'+i,'Ω','ค่าจากมัลติมิเตอร์ ตัวที่ '+(i+1))
   +cscf('e1.pd.'+i,1,'t1',()=>pe(num('e1.m.'+i),e1Rs(i)),{abs:0.2,al:'% ต่าง'})
-  +cscf('e1.in.'+i,1,'t1',()=>{const t=bandCol(i,3),p=e1pd(i);if(!t||t[4]===null||!fin(p))return '';return p<=t[4]?'ใช่':'ไม่ใช่'},{sel:yn,al:'อยู่ในช่วงค่าคลาดเคลื่อน'})+'</tr>');
+  +cscf('e1.in.'+i,1,'t1',()=>{const t=bandCol(i,'tol'),p=e1pd(i);if(!t||t[4]===null||!fin(p))return '';return p<=t[4]?'ใช่':'ไม่ใช่'},{sel:yn,al:'อยู่ในช่วงค่าคลาดเคลื่อน'})+'</tr>');
  const E=[6,9,12];
  const r2=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.v1r.'+i,DCV,'ย่านวัด V1')}</td>${ci('e1.v1s.'+i,'','ค่าบนสเกล V1')}${ci('e1.v1.'+i,'V','V1 ที่วัดได้')}`+cscf('e1.v1t.'+i,1,'t2',()=>{const[a,b]=R12();return e*a/(a+b)},{al:'V1 ทฤษฎี'})+`<td>${sel('e1.v2r.'+i,DCV,'ย่านวัด V2')}</td>${ci('e1.v2s.'+i,'','ค่าบนสเกล V2')}${ci('e1.v2.'+i,'V','V2 ที่วัดได้')}`+cscf('e1.v2t.'+i,1,'t2',()=>{const[a,b]=R12();return e*b/(a+b)},{al:'V2 ทฤษฎี'})+cscf('e1.vs.'+i,1,'t2',()=>{const a=num('e1.v1.'+i),b=num('e1.v2.'+i);return fin(a)&&fin(b)?a+b:NaN},{abs:0.011,al:'V1+V2'})+'</tr>');
  const r3=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.ir.'+i,DCA,'ย่านวัดกระแส')}</td>${ci('e1.is.'+i,'','ค่าบนสเกล')}${ci('e1.i.'+i,'mA','กระแสที่วัดได้')}`+cscf('e1.it.'+i,1,'t3',()=>{const[a,b]=R12();return e/(a+b)*1000},{al:'I ทฤษฎี'})+cscf('e1.id.'+i,1,'t3',()=>{const[a,b]=R12();const t=num('e1.it.'+i);return pe(num('e1.i.'+i),fin(t)?t:e/(a+b)*1000)},{abs:0.2,al:'% ความคลาดเคลื่อน'})+'</tr>');
- return `<h4>ตอนที่ 1 การวัดความต้านทาน</h4><p class="small">ตารางที่ 1.1 เลือกสีของแต่ละแถบตามตัวต้านทานจริง แล้วเขียนตัวเลขที่แต่ละแถบแทน คำนวณค่าความต้านทาน และเปรียบเทียบกับค่าที่วัดได้</p>
- <div class="work">\\(R=(\\text{ตัวเลขแถบ 1}\\times10+\\text{ตัวเลขแถบ 2})\\times\\text{ตัวคูณ}\\qquad \\%\\,\\text{ต่าง}=\\dfrac{|R_\\text{วัด}-R_\\text{แถบสี}|}{R_\\text{แถบสี}}\\times100\\) · ตัวคูณให้เขียนเป็นตัวเลข เช่น 100 หรือ 0.1</div>
- ${table('<tr><th rowspan="2">ที่</th><th rowspan="2">สีแถบ 1–4</th><th colspan="4">ตัวเลขที่แถบสีแทน</th><th rowspan="2">R ตามแถบสี (Ω)</th><th rowspan="2">R จากมัลติมิเตอร์ (Ω)</th><th rowspan="2">% ต่างจากค่าระบุ</th><th rowspan="2">อยู่ในช่วงค่าคลาดเคลื่อน?</th></tr><tr><th>แถบ 1</th><th>แถบ 2</th><th>ตัวคูณ</th><th>± %</th></tr>',r1)}
+ return `<h4>ตอนที่ 1 การวัดความต้านทาน</h4><p class="small">ตารางที่ 1.1 เลือกชนิด (4 หรือ 5 แถบ) และสีของแต่ละแถบตามตัวต้านทานจริง โดยหันแถบค่าคลาดเคลื่อน (มักเป็นทอง เงิน หรือน้ำตาลที่อยู่ห่างจากแถบอื่น) ไว้ทางขวา แล้วเขียนตัวเลขที่แต่ละแถบแทน คำนวณค่าความต้านทาน และเปรียบเทียบกับค่าที่วัดได้</p>
+ <div class="work">4 แถบ: \\(R=(\\text{แถบ 1}\\,\\text{แถบ 2})\\times\\text{ตัวคูณ}\\) · 5 แถบ: \\(R=(\\text{แถบ 1}\\,\\text{แถบ 2}\\,\\text{แถบ 3})\\times\\text{ตัวคูณ}\\) เช่น น้ำตาล-ดำ-ดำ-แดง-น้ำตาล = 100 × 100 = 10 kΩ ± 1% · \\( \\%\\,\\text{ต่าง}=\\dfrac{|R_\\text{วัด}-R_\\text{แถบสี}|}{R_\\text{แถบสี}}\\times100\\) · ตัวคูณให้เขียนเป็นตัวเลข เช่น 100 หรือ 0.1</div>
+ ${table('<tr><th rowspan="2">ที่</th><th rowspan="2">ชนิด</th><th rowspan="2">สีแถบ (เรียงจากซ้าย)</th><th colspan="5">ตัวเลขที่แถบสีแทน</th><th rowspan="2">R ตามแถบสี (Ω)</th><th rowspan="2">R จากมัลติมิเตอร์ (Ω)</th><th rowspan="2">% ต่างจากค่าระบุ</th><th rowspan="2">อยู่ในช่วงค่าคลาดเคลื่อน?</th></tr><tr><th>ตัวเลข 1</th><th>ตัวเลข 2</th><th>ตัวเลข 3</th><th>ตัวคูณ</th><th>± %</th></tr>',r1)}
  ${ckBtn(1,'t1')}
  ${disc('e1.d1','วิจารณ์และสรุปผลตอนที่ 1')}${disc('e1.p1','บันทึกข้อควรระวังและวิธีใช้ย่านโอห์มมิเตอร์')}
  <h4>ตอนที่ 2 การวัดความต่างศักย์ไฟฟ้ากระแสตรง</h4>
@@ -1012,8 +1014,11 @@ function ckStats(n){const ks=Object.keys(CK).filter(k=>CK[k].n===n);if(!ks.lengt
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=ck]');if(!b||RV.gid)return;const n=+b.dataset.n;S[`e${n}.ck.${b.dataset.sec}`]=String(Date.now());persist();ckRender(n);const s=ckStats(n);toast(s?`คำนวณถูก ${s.ok}/${s.tot} ช่อง (ทั้งการทดลอง)`:'ตรวจแล้ว')});
 
 /* lab 1 expectations */
-const bandCol=(i,j)=>{const nm=S[`e1.b.${i}.${j}`];const c=nm?COL[cIdx(nm)]:null;return c};
-const e1R=i=>{const d=decode([0,1,2,3].map(j=>S[`e1.b.${i}.${j}`]),false);return d?d.v:NaN};
+const e1five=i=>S['e1.t.'+i]==='5';
+const ROLE={d1:[0,0],d2:[1,1],d3:[null,2],mul:[2,3],tol:[3,4]};
+const bandCol=(i,role)=>{const j=ROLE[role][e1five(i)?1:0];if(j===null)return null;const nm=S[`e1.b.${i}.${j}`];return nm?COL[cIdx(nm)]:null};
+const e1names=i=>(e1five(i)?[0,1,2,3,4]:[0,1,2,3]).map(j=>S[`e1.b.${i}.${j}`]);
+const e1R=i=>{const d=decode(e1names(i),e1five(i));return d?d.v:NaN};
 const e1Rs=i=>{const v=num('e1.R.'+i);return fin(v)?v:e1R(i)};
 const e1pd=i=>{const v=num('e1.pd.'+i);return fin(v)?v:pe(num('e1.m.'+i),e1Rs(i))};
 const R12=()=>[numD('e1.R1',500),numD('e1.R2',1000)];
@@ -1180,7 +1185,7 @@ const lineTex=(F,y,x,u='')=>F?String.raw`${y}=${texSci(F.m,4)}\,${x}${F.b>=0?'+'
 
 /* ---------- calculations ---------- */
 const CALC={};
-CALC[1]=()=>{for(let i=0;i<5;i++){const d=decode([0,1,2,3].map(j=>S[`e1.b.${i}.${j}`]),false);const m=num('e1.m.'+i);set('e1.nom.'+i,d?ohm(d.v)+' ±'+d.tol+'%':'—');const dd=d?pe(m,d.v):NaN;set('e1.d.'+i,pct(dd));setCls('e1.ok.'+i,d&&fin(m)?(dd<=d.tol?'อยู่ในช่วง':'เกินช่วง'):'—',d&&fin(m)?dd<=d.tol:undefined)}
+CALC[1]=()=>{for(let i=0;i<5;i++){const five=e1five(i);document.querySelectorAll(`[data-b5="${i}"],[data-n5="${i}"]`).forEach(e=>e.style.display=five?'':'none');document.querySelectorAll(`[data-n4="${i}"]`).forEach(e=>e.style.display=five?'none':'');const nm=e1names(i);const box=document.querySelector(`[data-rmini="${i}"]`);if(box)box.innerHTML=nm.some(Boolean)?resistorSVG(nm):''}for(let i=0;i<5;i++){const d=decode([0,1,2,3].map(j=>S[`e1.b.${i}.${j}`]),false);const m=num('e1.m.'+i);set('e1.nom.'+i,d?ohm(d.v)+' ±'+d.tol+'%':'—');const dd=d?pe(m,d.v):NaN;set('e1.d.'+i,pct(dd));setCls('e1.ok.'+i,d&&fin(m)?(dd<=d.tol?'อยู่ในช่วง':'เกินช่วง'):'—',d&&fin(m)?dd<=d.tol:undefined)}
  const R1=numD('e1.R1',500),R2=numD('e1.R2',1000);[6,9,12].forEach((E,i)=>{const t1=E*R1/(R1+R2),t2=E*R2/(R1+R2);set('e1.v1t.'+i,fx(t1,2));set('e1.v2t.'+i,fx(t2,2));const a=num('e1.v1.'+i),b=num('e1.v2.'+i);set('e1.vs.'+i,fin(a)&&fin(b)?fx(a+b,2):'—');const it=E/(R1+R2)*1000;set('e1.it.'+i,fx(it,2));set('e1.id.'+i,pct(pe(num('e1.i.'+i),it)))})};
 CALC[2]=()=>{const I=E2V.map((v,i)=>num('e2.I.'+i)),F=fit(I,E2V);const R=F?F.m*1000:NaN,Rm=num('e2.Rm');set('e2.m',F?f(F.m,4):'—');set('e2.R',ohm(R));set('e2.r2',F?F.r2.toFixed(4):'—');set('e2.pd',pct(pd(Rm,R)));
  setTex('e2',F?String.raw`\begin{aligned}&${lineTex(F,'V','I')}\\&R=\text{ความชัน}=${texSci(F.m,4)}\ \tfrac{\text{V}}{\text{mA}}=${texSci(R,4)}\ \Omega${fin(Rm)?String.raw`\\&\%\text{ ความแตกต่าง}=\frac{|${texSci(Rm,4)}-${texSci(R,4)}|}{(${texSci(Rm,4)}+${texSci(R,4)})/2}\times100=${pd(Rm,R).toFixed(2)}\%`:''}\end{aligned}`:'');
