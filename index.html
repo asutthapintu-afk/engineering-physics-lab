@@ -197,6 +197,35 @@ label.qq{display:block;font-weight:600;margin:14px 0 6px}
 body.review [data-act=clear],body.review [data-act=resetAll],body.review [data-act=import],body.review [data-act=export]{display:none}
 body.review .sheet{border-color:var(--warn)}
 input.in:disabled,select.in:disabled,textarea.in:disabled{opacity:1;color:var(--ink);background:var(--soft);-webkit-text-fill-color:var(--ink)}
+/* graph paper */
+.gp{border:2px solid var(--ink);border-radius:12px;padding:clamp(12px,2vw,18px);margin:16px 0;background:var(--bg);--gmin:light-dark(#d6e8f5,#1c2a36);--gmaj:light-dark(#8fbbe0,#35577a);--fit:light-dark(#e08a00,#ffb347)}
+@supports not (color:light-dark(#000,#fff)){.gp{--gmin:#d6e8f5;--gmaj:#8fbbe0;--fit:#e08a00}}
+.gp h4{margin-top:0}
+.gtips{margin:-4px 0 10px;font-size:15px}.gtips summary{cursor:pointer;color:var(--blue);min-height:36px;display:flex;align-items:center}
+.gpGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.gpGrid{grid-template-columns:minmax(0,1fr)}}
+.gtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 15px Sarabun,sans-serif;min-height:44px;padding:6px 14px;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--red);color:#fff}
+.paperBox{border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--bg)}
+.gsvg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.gsvg text{font:500 13px Sarabun,sans-serif;fill:var(--ink)}
+@media(max-width:600px){.gsvg text{font-size:24px}}
+.gp.ro .gsvg{cursor:default;touch-action:auto}.gp.ro .gtools,.gp.ro [data-ga=submit]{display:none}
+.ghint{font-size:15px;color:var(--mut);margin:6px 2px 0;min-height:1.5em}.ghint b{color:var(--ink)}
+.gcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--soft)}
+.gf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;margin-top:6px}
+.gf label{font-size:13px;color:var(--mut);display:block;line-height:1.3}
+.gpair{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center}
+.gscore{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.gscore b{font:700 19px "Bai Jamjuree",sans-serif}
+.gchecks{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.gchecks li{border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 40px;position:relative;font-size:15px}
+.gchecks li::before{position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px}
+.gchecks li.ok::before{content:"✓";background:var(--ok)}.gchecks li.no::before{content:"!";background:var(--warn)}
+.gchecks b{display:block}.gchecks span{color:var(--mut);font-size:14px}
+.gated.locked>*{display:none!important}
+.gated.locked::before{content:"กราฟและผลคำนวณจากระบบจะแสดงให้เทียบหลังส่งกราฟที่เขียนเอง";display:block;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--mut);font-size:15px;margin:10px 0}
 @media print{
  body:not(.review) .printme .gradePrint{display:block!important;break-inside:avoid;margin-top:20px}
  .revBar,.grade .bar,.key{display:none!important}
@@ -367,7 +396,7 @@ ${fig(FIG.viGraphs,'รูปที่ 2.1 กราฟระหว่าง V �
 <h3>อุปกรณ์</h3><ol><li>มัลติมิเตอร์แบบเข็ม 1–2 เครื่อง</li><li>ตัวต้านทาน 220 Ω, 270 Ω และ 390 Ω อย่างละ 1 ตัว (ผู้สอนเลือก 1 ตัวเป็นตัวที่ไม่ทราบค่า)</li><li>แหล่งจ่ายไฟฟ้ากระแสตรง 0–12 V 1 เครื่อง</li><li>แผงทดลองวงจรและสายต่อวงจร 1 ชุด</li></ol>
 <div class="part"><h3>การหาความต้านทานจากกฎของโอห์ม</h3>
 ${fig(FIG.ohm,'รูปที่ 2.2 วงจรทดลองกฎของโอห์ม')}
-<ol class="steps"><li>ต่อวงจรตามรูปที่ 2.2 ใช้ตัวต้านทานที่ไม่ทราบค่า ปรับแหล่งจ่ายเป็น 1.5 V</li><li>วัดกระแส \(I\) ที่ไหลผ่านตัวต้านทาน บันทึกในตารางที่ 2.1</li><li>ทำซ้ำที่ 3.0, 4.5, 6.0, 9.0 และ 12.0 V (ตรวจว่ากระแสไม่เกินกำลังของตัวต้านทาน)</li><li>เขียนกราฟ \(V\) (แกนตั้ง) กับ \(I\) (แกนนอน) และลากเส้นตรงที่เหมาะสมที่สุด แบบบันทึกออนไลน์คำนวณเส้นตรงด้วยวิธีกำลังสองน้อยที่สุดให้</li><li>หาความชัน ซึ่งเท่ากับความต้านทาน \(R\)</li><li>ปิดแหล่งจ่าย ถอดตัวต้านทานออกจากวงจร แล้ววัด \(R\) โดยตรงด้วยโอห์มมิเตอร์ เปรียบเทียบกับค่าจากกราฟ</li></ol>
+<ol class="steps"><li>ต่อวงจรตามรูปที่ 2.2 ใช้ตัวต้านทานที่ไม่ทราบค่า ปรับแหล่งจ่ายเป็น 1.5 V</li><li>วัดกระแส \(I\) ที่ไหลผ่านตัวต้านทาน บันทึกในตารางที่ 2.1</li><li>ทำซ้ำที่ 3.0, 4.5, 6.0, 9.0 และ 12.0 V (ตรวจว่ากระแสไม่เกินกำลังของตัวต้านทาน)</li><li>เขียนกราฟ \(V\) (แกนตั้ง) กับ \(I\) (แกนนอน) บนกระดาษกราฟในแบบบันทึกด้วยตนเอง และลากเส้นตรงที่เหมาะสมที่สุด เมื่อส่งกราฟแล้ว ระบบจะแสดงเส้นตรงกำลังสองน้อยที่สุดให้เทียบ</li><li>หาความชัน ซึ่งเท่ากับความต้านทาน \(R\)</li><li>ปิดแหล่งจ่าย ถอดตัวต้านทานออกจากวงจร แล้ววัด \(R\) โดยตรงด้วยโอห์มมิเตอร์ เปรียบเทียบกับค่าจากกราฟ</li></ol>
 <div class="eq">\[\%\,\text{ความแตกต่าง}=\frac{|R_\text{วัด}-R_\text{กราฟ}|}{(R_\text{วัด}+R_\text{กราฟ})/2}\times100\]</div></div>
 <h3>คำถามท้ายการทดลอง</h3><ol class="qs">${Q[2].map(q=>'<li>'+q+'</li>').join('')}</ol></section>`;
 
@@ -696,10 +725,10 @@ REC[1]=()=>{
 const E2V=[1.5,3,4.5,6,9,12];
 REC[2]=()=>`<h4>ตารางที่ 2.1 กระแสในวงจรเมื่อเปลี่ยนความต่างศักย์</h4>
  ${table('<tr><th>ความต่างศักย์ V (V)</th>'+E2V.map(v=>`<th>${v}</th>`).join('')+'</tr>',[`<tr><th>กระแส I (mA)</th>${E2V.map((v,i)=>ci('e2.I.'+i,'','กระแสที่ '+v+' V')).join('')}</tr>`])}
- ${chartBox('ch-e2','กราฟ V กับ I')}
- <div class="res">${res('e2.m','ความชันของกราฟ (V/mA = kΩ)')}${res('e2.R','R จากความชัน')}${res('e2.r2','ค่า R² ของเส้นตรง')}${res('e2.pd','% ความแตกต่างกับค่าที่วัด')}</div>
+ ${gp('e2.vi')}
  <div class="frm" style="max-width:380px"><div><label for="${kid('e2.Rm')}">R ที่วัดด้วยโอห์มมิเตอร์ (Ω)</label>${inp('e2.Rm','Ω')}</div></div>
- ${work('e2')}${disc('e2.conc','สรุปผลการทดลอง')}`;
+ <div class="gated" data-gate="e2.vi">${chartBox('ch-e2','กราฟ V กับ I')}
+ <div class="res">${res('e2.m','ความชันของกราฟ (V/mA = kΩ)')}${res('e2.R','R จากความชัน')}${res('e2.r2','ค่า R² ของเส้นตรง')}${res('e2.pd','% ความแตกต่างกับค่าที่วัด')}</div>${work('e2')}</div>${disc('e2.conc','สรุปผลการทดลอง')}`;
 const E3A=[0.6,1.2,1.8,2.4,3.0,3.6],E3B=[0.2,0.3,0.4,0.5,0.6,0.7];
 const E3D=[[1,0.2],[0.7,0.4],[0.5,0.6],[0.35,0.7]];
 REC[3]=()=>`<div class="frm" style="max-width:640px;grid-template-columns:repeat(3,minmax(0,1fr))"><div><label for="${kid('e3.l')}">ความยาวลวด l (m)</label>${inp('e3.l','1.00')}</div><div><label for="${kid('e3.rA')}">ρ อ้างอิง โลหะผสม (Ω·m)</label>${inp('e3.rA','0.49e-6')}</div><div><label for="${kid('e3.rB')}">ρ อ้างอิง ทองเหลือง (Ω·m)</label>${inp('e3.rB','0.065e-6')}</div></div>
@@ -713,9 +742,10 @@ REC[3]=()=>`<div class="frm" style="max-width:640px;grid-template-columns:repeat
  ${chartBox('ch-e3b','กราฟ V กับ I ของลวด 4 ขนาด')}
  <p class="small">ตารางที่ 3.3 ความต้านทานของลวดโลหะผสมยาวคงที่</p>
  ${table('<tr><th>d (mm)</th><th>A (m²)</th><th>1/A (m⁻²)</th><th>R จากความชัน (Ω)</th></tr>',E3D.map((d,j)=>`<tr><td>${d[0].toFixed(2)}</td>${cc('e3.dA.'+j)}${cc('e3.dI.'+j)}${cc('e3.dR.'+j)}</tr>`))}
- ${chartBox('ch-e3c','กราฟ R กับ 1/A')}
+ ${gp('e3.ra')}
+ <div class="gated" data-gate="e3.ra">${chartBox('ch-e3c','กราฟ R กับ 1/A')}
  <div class="res">${res('e3.s2','ความชัน R–1/A (Ω·m²)')}${res('e3.p2','ρ = ความชัน / l (Ω·m)')}${res('e3.e2','% คลาดเคลื่อนจากค่าอ้างอิง')}</div>
- ${work('e3b')}${disc('e3.conc','สรุปผลการทดลอง')}`;
+ ${work('e3b')}</div>${disc('e3.conc','สรุปผลการทดลอง')}`;
 const RN=['R₁','R₂','R₃'];
 REC[4]=()=>{
  const pr=(p)=>[0,1,2].map(j=>`<tr><td>${RN[j]}</td>${p==='p'?ci(`e4.R.${j}`,[220,330,470][j],'ค่า '+RN[j]):cc('e4.Rc.'+j)}${ci(`e4.${p}.I.${j}`,'mA','กระแสที่วัด '+RN[j])}${cc(`e4.${p}.It.${j}`)}${cc(`e4.${p}.Ie.${j}`)}${ci(`e4.${p}.V.${j}`,'V','ความต่างศักย์ที่วัด '+RN[j])}${cc(`e4.${p}.Vt.${j}`)}${cc(`e4.${p}.Ve.${j}`)}</tr>`);
@@ -747,12 +777,12 @@ REC[6]=()=>{
  <div class="res">${res('e6.tau','τ = RC ทางทฤษฎี (s)')}</div>
  <h4>ตอนที่ 1 การอัดประจุ</h4><p class="small">ตารางที่ 6.1</p>
  ${table('<tr><th rowspan="2">V_C (V)</th><th colspan="4">เวลา t (s)</th><th rowspan="2">ε − V_C (V)</th><th rowspan="2">ln(ε − V_C)</th></tr><tr><th>ครั้งที่ 1</th><th>ครั้งที่ 2</th><th>ครั้งที่ 3</th><th>เฉลี่ย</th></tr>',rows('c',E6C))}
- <div class="two">${chartBox('ch-e6a','กราฟ V_C กับ t ขณะอัดประจุ')}${chartBox('ch-e6b','กราฟ ln(ε − V_C) กับ t')}</div>
- <div class="res">${res('e6.c.m','ความชัน (s⁻¹)')}${res('e6.c.tau','τ จากกราฟ (s)')}${res('e6.c.te','% คลาดเคลื่อนของ τ')}${res('e6.c.C','C จากกราฟ (µF)')}${res('e6.c.ce','% คลาดเคลื่อนของ C')}</div>${work('e6c')}
+ ${chartBox('ch-e6a','กราฟ V_C กับ t ขณะอัดประจุ')}${gp('e6.c')}<div class="gated" data-gate="e6.c">${chartBox('ch-e6b','กราฟ ln(ε − V_C) กับ t')}
+ <div class="res">${res('e6.c.m','ความชัน (s⁻¹)')}${res('e6.c.tau','τ จากกราฟ (s)')}${res('e6.c.te','% คลาดเคลื่อนของ τ')}${res('e6.c.C','C จากกราฟ (µF)')}${res('e6.c.ce','% คลาดเคลื่อนของ C')}</div>${work('e6c')}</div>
  <h4>ตอนที่ 2 การคายประจุ</h4><p class="small">ตารางที่ 6.2</p>
  ${table('<tr><th rowspan="2">V_C (V)</th><th colspan="4">เวลา t (s)</th><th rowspan="2">ln V_C</th></tr><tr><th>ครั้งที่ 1</th><th>ครั้งที่ 2</th><th>ครั้งที่ 3</th><th>เฉลี่ย</th></tr>',rows('d',E6D))}
- <div class="two">${chartBox('ch-e6c','กราฟ V_C กับ t ขณะคายประจุ')}${chartBox('ch-e6d','กราฟ ln V_C กับ t')}</div>
- <div class="res">${res('e6.d.m','ความชัน (s⁻¹)')}${res('e6.d.tau','τ จากกราฟ (s)')}${res('e6.d.te','% คลาดเคลื่อนของ τ')}${res('e6.d.C','C จากกราฟ (µF)')}${res('e6.d.ce','% คลาดเคลื่อนของ C')}</div>${work('e6d')}
+ ${chartBox('ch-e6c','กราฟ V_C กับ t ขณะคายประจุ')}${gp('e6.d')}<div class="gated" data-gate="e6.d">${chartBox('ch-e6d','กราฟ ln V_C กับ t')}
+ <div class="res">${res('e6.d.m','ความชัน (s⁻¹)')}${res('e6.d.tau','τ จากกราฟ (s)')}${res('e6.d.te','% คลาดเคลื่อนของ τ')}${res('e6.d.C','C จากกราฟ (µF)')}${res('e6.d.ce','% คลาดเคลื่อนของ C')}</div>${work('e6d')}</div>
  ${disc('e6.da','จากกราฟ V_C กับ t การเปลี่ยนแปลงของความต่างศักย์มีลักษณะอย่างไร (อัดและคายประจุ)')}${disc('e6.conc','สรุปผลการทดลอง')}`;
 };
 REC[7]=()=>`<h4>ตอนที่ 1 การสะท้อนของแสง</h4><p class="small">ตารางที่ 7.1</p>
@@ -767,12 +797,141 @@ REC[7]=()=>`<h4>ตอนที่ 1 การสะท้อนของแส�
 REC[8]=()=>`<div class="frm" style="max-width:380px"><div><label for="${kid('e8.f0')}">ความยาวโฟกัสจริงของเลนส์ (cm)</label>${inp('e8.f0','5.0')}</div></div>
  <h4>ความยาวโฟกัสของเลนส์นูน</h4><p class="small">ตารางที่ 8.1 กรอกอย่างน้อย 3 ครั้ง (กรอกได้ถึง 6 ครั้งเพื่อให้กราฟแม่นขึ้น)</p>
  ${table('<tr><th>ครั้งที่</th><th>ระยะวัตถุ s (cm)</th><th>ระยะภาพ s′ (cm)</th><th>f (cm)</th><th>|m| = s′/s</th><th>ลักษณะภาพ</th></tr>',[0,1,2,3,4,5].map(i=>`<tr><td>${i+1}</td>${ci('e8.s.'+i,'cm','ระยะวัตถุ')}${ci('e8.p.'+i,'cm','ระยะภาพ')}${cc('e8.f.'+i)}${cc('e8.m.'+i)}${cc('e8.k.'+i)}</tr>`))}
- <div class="res">${res('e8.fm','ความยาวโฟกัสเฉลี่ย (cm)')}${res('e8.fe','% ความคลาดเคลื่อน')}${res('e8.fg','f จากกราฟ 1/s′–1/s (cm)')}</div>
- ${chartBox('ch-e8','กราฟ 1/s′ กับ 1/s')}<p class="small">จาก \\(\\frac1{s'}=-\\frac1s+\\frac1f\\) กราฟของ \\(1/s'\\) กับ \\(1/s\\) เป็นเส้นตรงความชันประมาณ −1 ตัดแกนตั้งที่ \\(1/f\\)</p>
- ${work('e8')}${disc('e8.conc','สรุปและวิจารณ์ผลการทดลอง')}`;
+ <div class="res">${res('e8.fm','ความยาวโฟกัสเฉลี่ย (cm)')}${res('e8.fe','% ความคลาดเคลื่อน')}</div>
+ <p class="small">จาก \\(\\frac1{s'}=-\\frac1s+\\frac1f\\) กราฟของ \\(1/s'\\) กับ \\(1/s\\) เป็นเส้นตรงความชันประมาณ −1 และตัดแกนตั้งที่ \\(1/f\\) (ให้แกนนอนเริ่มที่ 0 เพื่ออ่านจุดตัดแกน)</p>
+ ${gp('e8.s')}<div class="gated" data-gate="e8.s"><div class="res">${res('e8.fg','f จากกราฟ 1/s′–1/s (cm)')}</div>${chartBox('ch-e8','กราฟ 1/s′ กับ 1/s')}${work('e8')}</div>${disc('e8.conc','สรุปและวิจารณ์ผลการทดลอง')}`;
+
+/* ---------- student graph paper ---------- */
+const GN=12,GM=8,GD=50,GL=64,GT=16,GW=GN*GD,GH=GM*GD;
+const QD={
+ I:{n:'กระแส I',u:'mA',tok:['ma']},V:{n:'ความต่างศักย์ V',u:'V',tok:['v']},
+ R:{n:'ความต้านทาน R',u:'Ω',tok:['ω','ohm','โอห์ม']},d:{n:'เส้นผ่านศูนย์กลาง d',u:'mm',tok:['mm']},
+ A:{n:'พื้นที่หน้าตัด A',u:'10⁻⁶ m²',tok:['10^-6m^2','10^-6m2']},iA:{n:'1/A',u:'10⁶ m⁻²',tok:['10^6m^-2','10^6/m^2','10^6m-2']},
+ t:{n:'เวลา t',u:'s',tok:['s','วินาที']},Vc:{n:'V_C',u:'V',tok:['v']},eV:{n:'ε − V_C',u:'V',tok:['v']},
+ lnE:{n:'ln(ε − V_C)',u:'',tok:null},lnV:{n:'ln V_C',u:'',tok:null},
+ s:{n:'ระยะวัตถุ s',u:'cm',tok:['cm']},p:{n:'ระยะภาพ s′',u:'cm',tok:['cm']},is:{n:'1/s',u:'cm⁻¹',tok:['cm^-1','1/cm','cm-1']},ip:{n:'1/s′',u:'cm⁻¹',tok:['cm^-1','1/cm','cm-1']}};
+const e3rows=()=>E3D.map((d,j)=>{const V=[0,1,2,3,4,5].map(i=>+(d[1]*(i+1)).toFixed(2)),I=V.map((v,i)=>num(`e3.c.${j}.${i}`));const F=fit(I,V);const A=Math.PI*d[0]**2/4;return{d:d[0],A,iA:1/A,R:F?F.m:NaN}});
+const e6rows=p=>{const E=numD('e6.E',10);return(p==='c'?E6C:E6D).map((v,i)=>{const t=[1,2,3].map(k=>num(`e6.${p}.${i}.${k}`)).filter(fin);return{t:t.length?t.reduce((a,b)=>a+b,0)/t.length:NaN,Vc:v,eV:E-v,lnE:v<E?Math.log(E-v):NaN,lnV:v>0?Math.log(v):NaN}})};
+const GCFG={
+ 'e2.vi':{n:2,title:'กราฟ V กับ I',q:['I','V'],ex:{x:'I',y:'V'},rows:()=>E2V.map((v,i)=>({V:v,I:num('e2.I.'+i)})),out:{lab:'ความต้านทาน R (Ω)',f:m=>m*1000,hint:'ความชันมีหน่วย V/mA = kΩ'}},
+ 'e3.ra':{n:3,title:'กราฟ R กับ 1/A (ตอนที่ 2)',q:['d','A','iA','R'],ex:{x:'iA',y:'R'},rows:e3rows,out:{lab:'สภาพต้านทาน ρ (×10⁻⁶ Ω·m)',f:m=>m/numD('e3.l',1),hint:'ρ = ความชัน / l (ความชันมีหน่วย Ω·10⁻⁶ m²)'}},
+ 'e6.c':{n:6,title:'กราฟ ln(ε − V_C) กับ t (อัดประจุ)',q:['t','Vc','eV','lnE'],ex:{x:'t',y:'lnE'},rows:()=>e6rows('c'),out:{lab:'ค่าคงตัวเวลา τ (s)',f:m=>-1/m,hint:'τ = −1/ความชัน'}},
+ 'e6.d':{n:6,title:'กราฟ ln V_C กับ t (คายประจุ)',q:['t','Vc','lnV'],ex:{x:'t',y:'lnV'},rows:()=>e6rows('d'),out:{lab:'ค่าคงตัวเวลา τ (s)',f:m=>-1/m,hint:'τ = −1/ความชัน'}},
+ 'e8.s':{n:8,title:'กราฟ 1/s′ กับ 1/s',q:['s','p','is','ip'],ex:{x:'is',y:'ip'},icpt:true,rows:()=>[0,1,2,3,4,5].map(i=>{const s=num('e8.s.'+i),p=num('e8.p.'+i);return{s,p,is:1/s,ip:1/p}}),out:{lab:'ความยาวโฟกัส f (cm)',f:(m,b)=>1/b,hint:'f = 1/(จุดตัดแกนตั้ง)'}}};
+const gkey=id=>id.replace('.','.g');
+const G={};
+const gdef=()=>({xq:'',yq:'',xt:'',yt:'',xs:'',ys:'',x0:'0',y0:'0',pts:[],A:null,B:null,P1:null,P2:null,in:{},sub:0});
+function gload(id){let st=gdef();try{const v=S[gkey(id)];if(v)st=Object.assign(gdef(),JSON.parse(v))}catch(e){}G[id]=Object.assign(G[id]||{mode:'pt',hist:[]},{st})}
+function gsave(id){const g=G[id];S[gkey(id)]=JSON.stringify(g.st);persist();prog(GCFG[id].n)}
+const gnf=v=>fin(v)?String(+v.toPrecision(6)):'';
+function gdata(id){const c=GCFG[id],st=G[id].st;const rows=c.rows();const pairs=st.xq&&st.yq?rows.map(r=>[r[st.xq],r[st.yq]]).filter(p=>fin(p[0])&&fin(p[1])):[];return{rows,pairs}}
+function scaleOpts(id,q){const v=GCFG[id].rows().map(r=>r[q]).filter(fin);if(!v.length)return[];const mx=Math.max(...v),mn=Math.min(...v);const r=Math.max(Math.abs(mx),Math.abs(mn),mx-mn)||1;const e=Math.floor(Math.log10(r/12));const o=[];for(let k=e-1;k<=e+1;k++)[1,2,2.5,5].forEach(m=>o.push(+(m*10**k).toPrecision(3)));return o}
+const gnum=(id,k)=>{const s=String(G[id].st[k]??'').trim().replace(',','.');return s===''?NaN:parseFloat(s)};
+const ginp=(id,k)=>{const s=String(G[id].st.in[k]??'').trim().replace(',','.');return s===''?NaN:parseFloat(s)};
+const gready=id=>{const st=G[id].st;return st.xq&&st.yq&&fin(gnum(id,'xs'))&&fin(gnum(id,'ys'))&&fin(gnum(id,'x0'))&&fin(gnum(id,'y0'))};
+const toV=(id,g,ax)=>gnum(id,ax+'0')+g*gnum(id,ax+'s'),toG=(id,v,ax)=>(v-gnum(id,ax+'0'))/gnum(id,ax+'s');
+function gproj(st,P){if(!st.A||!st.B)return P;const dx=st.B.x-st.A.x,dy=st.B.y-st.A.y,L=dx*dx+dy*dy||1;const t=((P.x-st.A.x)*dx+(P.y-st.A.y)*dy)/L;return{x:Math.max(0,Math.min(GN,st.A.x+t*dx)),y:Math.max(0,Math.min(GM,st.A.y+t*dy))}}
+function gmatched(id){const st=G[id].st;const{pairs}=gdata(id);if(!gready(id))return{m:pairs.map(()=>false),pairs};return{m:pairs.map(([x,y])=>st.pts.some(p=>Math.abs(p.x-toG(id,x,'x'))<=0.2+1e-9&&Math.abs(p.y-toG(id,y,'y'))<=0.2+1e-9)),pairs}}
+
+function gp(id){const c=GCFG[id];const qo=c.q.map(q=>`<option value="${q}">${QD[q].n}</option>`).join('');
+ const f=(k,lab,extra='')=>`<div><label for="gp-${id.replace('.','-')}-${k}">${lab}</label><input class="in${extra?'':' num'}" id="gp-${id.replace('.','-')}-${k}" data-f="${k}" ${extra||'inputmode="decimal"'} autocomplete="off"></div>`;
+ return `<div class="gp" data-gp="${id}"><h4>${c.title}: เขียนกราฟด้วยตนเอง</h4>
+<details class="gtips noprint"><summary>หลักการเขียนกราฟที่ดี</summary><ol><li>ปริมาณที่ควบคุม (ตัวแปรต้น) อยู่แกนนอน ปริมาณที่วัดได้ (ตัวแปรตาม) อยู่แกนตั้ง ยกเว้นคู่มือกำหนดไว้เป็นอย่างอื่น</li><li>ชื่อแกนต้องมีชื่อปริมาณและหน่วยในวงเล็บ เช่น กระแส I (mA)</li><li>เลือกสเกลที่อ่านง่าย (1, 2, 2.5, 5 ต่อช่อง) และให้ข้อมูลกินพื้นที่เกินครึ่งของแต่ละแกน แกนไม่จำเป็นต้องเริ่มที่ 0</li><li>ลากเส้นตรงให้จุดอยู่สองข้างของเส้นใกล้เคียงกัน ไม่จำเป็นต้องผ่านทุกจุด</li><li>หาความชันจากสองจุดบนเส้นที่อยู่ห่างกัน ไม่ใช้จุดข้อมูล</li></ol></details>
+<div class="gpGrid"><div class="gpPaper"><div class="gtools noprint"><div class="seg" role="group" aria-label="เครื่องมือ"><button data-gm="pt" class="on">ลงจุด</button><button data-gm="line">ลากเส้นตรง</button><button data-gm="slope">วาง P₁ P₂</button></div><button class="btn" data-ga="undo">ย้อนกลับ</button><button class="btn" data-ga="reset">ล้างกราฟ</button></div>
+<div class="paperBox"><svg viewBox="0 0 690 480" class="gsvg" role="img" aria-label="${esc(c.title)}"></svg></div><p class="ghint noprint"></p></div>
+<div class="gpSide"><div class="gcard"><b>1. ตั้งแกนและสเกล</b><div class="gf">
+<div><label for="gp-${id.replace('.','-')}-xq">ปริมาณบนแกนนอน</label><select class="in" id="gp-${id.replace('.','-')}-xq" data-f="xq"><option value="">– เลือก –</option>${qo}</select></div>
+<div><label for="gp-${id.replace('.','-')}-yq">ปริมาณบนแกนตั้ง</label><select class="in" id="gp-${id.replace('.','-')}-yq" data-f="yq"><option value="">– เลือก –</option>${qo}</select></div>
+${f('xt','ชื่อแกนนอน (พร้อมหน่วย)','type="text"')}${f('yt','ชื่อแกนตั้ง (พร้อมหน่วย)','type="text"')}
+<div><label for="gp-${id.replace('.','-')}-xs">แกนนอน 1 ช่องใหญ่ =</label><select class="in" id="gp-${id.replace('.','-')}-xs" data-f="xs"></select></div>
+<div><label for="gp-${id.replace('.','-')}-ys">แกนตั้ง 1 ช่องใหญ่ =</label><select class="in" id="gp-${id.replace('.','-')}-ys" data-f="ys"></select></div>
+${f('x0','แกนนอนเริ่มที่')}${f('y0','แกนตั้งเริ่มที่')}</div><p class="small" style="margin:6px 0 0">กระดาษ 12 × 8 ช่องใหญ่ 1 ช่องใหญ่มี 5 ช่องเล็ก</p></div>
+<div class="gcard"><b>2. อ่านค่าและคำนวณ</b><p class="small" style="margin:2px 0 6px">อ่านพิกัด P₁ และ P₂ บนเส้นตรงจากสเกลของกราฟ</p><div class="gpair"><span></span><span class="small">แกนนอน</span><span class="small">แกนตั้ง</span><span>P₁</span><input class="in num" data-f="i.x1" inputmode="decimal" aria-label="P1 แกนนอน"><input class="in num" data-f="i.y1" inputmode="decimal" aria-label="P1 แกนตั้ง"><span>P₂</span><input class="in num" data-f="i.x2" inputmode="decimal" aria-label="P2 แกนนอน"><input class="in num" data-f="i.y2" inputmode="decimal" aria-label="P2 แกนตั้ง"></div>
+<div class="gf" style="margin-top:8px">${f('i.sl','ความชัน = Δy/Δx')}${c.icpt?f('i.b','จุดตัดแกนตั้ง (ที่แกนนอน = 0)'):''}${f('i.res',c.out.lab)}</div>
+<button class="btn pri noprint" data-ga="submit" style="width:100%;margin-top:10px">ส่งกราฟและดูผลตรวจ</button></div></div></div>
+<div class="gpRes"></div></div>`}
+
+function gfillScales(root,id){const st=G[id].st;['x','y'].forEach(ax=>{const el=root.querySelector(`[data-f="${ax}s"]`);const q=st[ax+'q'];const o=q?scaleOpts(id,q):[];const cur=st[ax+'s'];if(cur&&!o.map(String).includes(String(cur)))o.push(+cur);el.innerHTML=`<option value="">${q?(o.length?'–':'กรอกตารางก่อน'):'เลือกปริมาณก่อน'}</option>`+o.map(v=>`<option value="${v}">${gnf(v)}${q&&QD[q].u?' '+QD[q].u:''}</option>`).join('');el.value=cur||''})}
+function gsync(root,id){const st=G[id].st;root.querySelectorAll('[data-f]').forEach(el=>{const k=el.dataset.f;const v=k.startsWith('i.')?st.in[k.slice(2)]:st[k];if(el.tagName!=='SELECT'||!/^[xy]s$/.test(k))el.value=v??'';el.disabled=!!RV.gid});gfillScales(root,id);root.classList.toggle('ro',!!RV.gid)}
+
+function gdraw(id){const root=document.querySelector(`.gp[data-gp="${id}"]`);if(!root)return;const g=G[id],st=g.st,svg=root.querySelector('svg');const X=v=>GL+v*GD,Y=v=>GT+GH-v*GD;const ready=gready(id);
+ let s=`<defs><clipPath id="cp-${id.replace('.','-')}"><rect x="${GL}" y="${GT}" width="${GW}" height="${GH}"/></clipPath></defs>`;
+ for(let i=0;i<=GN*5;i++){const x=GL+i*GD/5;s+=`<line x1="${x}" y1="${GT}" x2="${x}" y2="${GT+GH}" style="stroke:var(${i%5?'--gmin':'--gmaj'});stroke-width:${i%5?1:1.4}"/>`}
+ for(let j=0;j<=GM*5;j++){const y=GT+j*GD/5;s+=`<line x1="${GL}" y1="${y}" x2="${GL+GW}" y2="${y}" style="stroke:var(${j%5?'--gmin':'--gmaj'});stroke-width:${j%5?1:1.4}"/>`}
+ s+=`<line x1="${GL}" y1="${GT+GH}" x2="${GL+GW}" y2="${GT+GH}" style="stroke:var(--ink);stroke-width:2"/><line x1="${GL}" y1="${GT}" x2="${GL}" y2="${GT+GH}" style="stroke:var(--ink);stroke-width:2"/>`;
+ if(fin(gnum(id,'xs'))&&fin(gnum(id,'x0')))for(let i=0;i<=GN;i++)s+=`<text x="${X(i)}" y="${GT+GH+18}" text-anchor="middle">${gnf(toV(id,i,'x'))}</text>`;
+ if(fin(gnum(id,'ys'))&&fin(gnum(id,'y0')))for(let j=0;j<=GM;j++)s+=`<text x="${GL-8}" y="${Y(j)+4}" text-anchor="end">${gnf(toV(id,j,'y'))}</text>`;
+ s+=`<text x="${GL+GW/2}" y="472" text-anchor="middle" style="font-weight:600">${esc(st.xt)||'ชื่อแกนนอน'}</text><text transform="translate(16 ${GT+GH/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(st.yt)||'ชื่อแกนตั้ง'}</text>`;
+ const cp=`clip-path="url(#cp-${id.replace('.','-')})"`;
+ if((st.sub||RV.gid)&&ready){const{pairs}=gdata(id);const F=fit(pairs.map(p=>toG(id,p[0],'x')),pairs.map(p=>toG(id,p[1],'y')));if(F)s+=`<line x1="${X(-1)}" y1="${Y(-F.m+F.b)}" x2="${X(GN+1)}" y2="${Y(F.m*(GN+1)+F.b)}" ${cp} style="stroke:var(--fit);stroke-width:2.5;stroke-dasharray:9 6"/>`}
+ if(st.A&&st.B){const dx=st.B.x-st.A.x;let e1,e2;if(Math.abs(dx)<1e-9){e1={x:st.A.x,y:-1};e2={x:st.A.x,y:GM+1}}else{const m=(st.B.y-st.A.y)/dx,c0=st.A.y-m*st.A.x;e1={x:-1,y:c0-m};e2={x:GN+1,y:m*(GN+1)+c0}}s+=`<line x1="${X(e1.x)}" y1="${Y(e1.y)}" x2="${X(e2.x)}" y2="${Y(e2.y)}" ${cp} style="stroke:var(--blue);stroke-width:2.2"/>`;if(g.mode==='line'&&!RV.gid)[st.A,st.B].forEach(h=>{s+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="11" style="fill:color-mix(in srgb,var(--blue) 25%,transparent);stroke:var(--blue);stroke-width:2"/>`})}
+ st.pts.forEach(p=>{const x=X(p.x),y=Y(p.y);s+=`<path d="M${x-6} ${y-6}L${x+6} ${y+6}M${x-6} ${y+6}L${x+6} ${y-6}" style="stroke:var(--red);stroke-width:2.5;fill:none"/>`});
+ if(st.P1&&st.P2){const a={x:X(st.P1.x),y:Y(st.P1.y)},b={x:X(st.P2.x),y:Y(st.P2.y)};s+=`<polyline points="${a.x},${a.y} ${b.x},${a.y} ${b.x},${b.y}" style="fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4"/><text x="${(a.x+b.x)/2}" y="${a.y+(b.y<a.y?18:-8)}" text-anchor="middle" style="font-weight:700">Δx</text><text x="${b.x+8}" y="${(a.y+b.y)/2+4}" style="font-weight:700">Δy</text>`}
+ [['P₁',st.P1],['P₂',st.P2]].forEach(([l,p])=>{if(p)s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7" style="fill:var(--bg);stroke:var(--ink);stroke-width:2.5"/><text x="${X(p.x)-10}" y="${Y(p.y)-12}" text-anchor="end" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${l}</text>`});
+ svg.innerHTML=s;
+ const{m,pairs}=gmatched(id);const nOK=m.filter(Boolean).length;
+ const H={pt:!pairs.length&&st.xq&&st.yq?'<b>ยังไม่มีข้อมูล</b> กรอกตารางบันทึกผลด้านบนก่อน':ready?`<b>ลงจุด:</b> แตะกระดาษเพื่อลงจุด แตะจุดเดิมเพื่อลบ · ลงจุดถูก ${nOK}/${pairs.length}`:'<b>ตั้งแกนและสเกลให้ครบก่อน</b> จึงจะลงจุดได้',line:'<b>ลากเส้นตรง:</b> ลากวงกลมที่ปลายเพื่อปรับเส้น หรือลากที่ตัวเส้นเพื่อเลื่อนทั้งเส้น',slope:st.A?'<b>วาง P₁ P₂:</b> แตะเพื่อวางจุดบนเส้นตรง ลากเพื่อย้าย เลือกจุดที่ห่างกันและอ่านค่าง่าย':'<b>ลากเส้นตรงก่อน</b>'};
+ root.querySelector('.ghint').innerHTML=RV.gid?'โหมดตรวจ: แสดงกราฟที่นักศึกษาเขียน เส้นประสีส้มคือเส้นเฉลย':H[g.mode];
+ root.querySelectorAll('[data-gm]').forEach(b=>b.classList.toggle('on',b.dataset.gm===g.mode));
+ gresult(id,root);
+ const lock=!st.sub&&!RV.gid;document.querySelectorAll(`[data-gate="${id}"]`).forEach(el=>el.classList.toggle('locked',lock))}
+
+function gcheck(id){const c=GCFG[id],st=G[id].st,C=[];const add=(ok,t,d)=>C.push({ok,t,d});
+ const xq=st.xq,yq=st.yq;if(!gready(id)){add(false,'ตั้งแกนและสเกล','ยังเลือกปริมาณ สเกล หรือจุดเริ่มแกนไม่ครบ');return{C}}
+ const{m,pairs}=gmatched(id);if(pairs.length<2){add(false,'ข้อมูล','ข้อมูลในตารางไม่พอเขียนกราฟ');return{C}}
+ const xs=gnum(id,'xs'),ys=gnum(id,'ys'),x0=gnum(id,'x0'),y0=gnum(id,'y0');
+ add(xq===c.ex.x&&yq===c.ex.y,'เลือกปริมาณบนแกน',xq===c.ex.x&&yq===c.ex.y?`แกนนอน ${QD[xq].n} · แกนตั้ง ${QD[yq].n}`:`กราฟนี้ต้องเขียน ${QD[c.ex.y].n} (แกนตั้ง) กับ ${QD[c.ex.x].n} (แกนนอน) จึงจะได้ความชันที่ใช้หาผลลัพธ์`);
+ const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'').replace(/×|\*/g,'').replace(/(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(a,mi,d)=>'^'+(mi?'-':'')+[...d].map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)).join(''));
+ const uok=(t,q)=>{const n=norm(t);if(!n)return false;const T=QD[q].tok;return T?T.some(k=>n.includes('('+k+')')):n.includes('ln')};
+ const ux=uok(st.xt,xq),uy=uok(st.yt,yq);add(ux&&uy,'ชื่อแกนพร้อมหน่วย',ux&&uy?`“${st.xt}” · “${st.yt}”`:`ระบุชื่อปริมาณและหน่วยในวงเล็บ เช่น ${QD[xq].n}${QD[xq].u?' ('+QD[xq].u+')':''} และ ${QD[yq].n}${QD[yq].u?' ('+QD[yq].u+')':''}`);
+ const X=pairs.map(p=>p[0]),Yv=pairs.map(p=>p[1]);const fx_=(Math.max(...X)-x0)/(GN*xs),fy_=(Math.max(...Yv)-y0)/(GM*ys);const inside=Math.min(...X)>=x0-1e-9&&Math.min(...Yv)>=y0-1e-9&&fx_<=1+1e-9&&fy_<=1+1e-9;
+ add(inside&&fx_>=0.5&&fy_>=0.5,'เลือกสเกลและจุดเริ่มแกน',!inside?'มีข้อมูลอยู่นอกกระดาษ ปรับสเกลหรือจุดเริ่มแกน':`ข้อมูลใช้ความยาวแกนนอน ${Math.round(fx_*100)}% แกนตั้ง ${Math.round(fy_*100)}%`+(fx_>=0.5&&fy_>=0.5?'':' ควรเกิน 50% ทั้งสองแกน'));
+ const n=m.filter(Boolean).length,extra=Math.max(0,st.pts.length-n);add(n===pairs.length&&!extra,'ลงจุดถูกต้อง',`ตรงกับข้อมูล ${n}/${pairs.length} จุด`+(extra?` · มีจุดเกินหรือผิดตำแหน่ง ${extra} จุด`:''));
+ const gx=X.map(v=>toG(id,v,'x')),gy=Yv.map(v=>toG(id,v,'y')),F=fit(gx,gy);let mS=NaN,bS=NaN,lineOK=false,ld='ยังไม่ได้ลากเส้นตรง';
+ if(st.A&&st.B&&Math.abs(st.B.x-st.A.x)>1e-6){const mg=(st.B.y-st.A.y)/(st.B.x-st.A.x),cg=st.A.y-mg*st.A.x;mS=mg*ys/xs;bS=toV(id,mg*toG(id,0,'x')+cg,'y');const cx=gx.reduce((a,b)=>a+b)/gx.length,cy=gy.reduce((a,b)=>a+b)/gy.length,off=Math.abs(cy-(mg*cx+cg)),dm=F?Math.abs(mg-F.m)/Math.max(Math.abs(F.m),1e-9)*100:NaN;lineOK=dm<=5&&off<=0.3;ld=`ความชันของเส้นที่ลากต่างจากเส้นเฉลย ${fin(dm)?dm.toFixed(1):'–'}%`+(off>0.3?' และเส้นไม่ผ่านกลางกลุ่มข้อมูล':'')}
+ add(lineOK,'ลากเส้นตรงที่เหมาะสมที่สุด',ld);
+ let pOK=false,pd_='ยังไม่ได้วาง P₁ และ P₂';if(st.P1&&st.P2){const span=Math.max(...gx)-Math.min(...gx),sep=Math.abs(st.P2.x-st.P1.x),onD=[st.P1,st.P2].some(p=>gx.some((x,i)=>Math.hypot(x-p.x,gy[i]-p.y)<0.12));pOK=sep>=0.5*span&&!onD;pd_=(sep>=0.5*span?'P₁ กับ P₂ อยู่ห่างกันเพียงพอ':'P₁ กับ P₂ ใกล้กันเกินไป ควรห่างกันอย่างน้อยครึ่งหนึ่งของช่วงข้อมูล')+(onD?' · ไม่ควรใช้จุดข้อมูล ให้ใช้จุดบนเส้นตรง':'')}
+ add(pOK,'เลือกจุดคำนวณความชัน',pd_);
+ const r=['x1','y1','x2','y2'].map(k=>ginp(id,k));let rOK=false,rd_='ยังไม่ได้กรอกพิกัด';
+ if(st.P1&&st.P2&&r.every(fin)){const a=[toV(id,st.P1.x,'x'),toV(id,st.P1.y,'y'),toV(id,st.P2.x,'x'),toV(id,st.P2.y,'y')],tol=[xs,ys,xs,ys].map(v=>0.2*v+1e-9),bad=r.map((v,i)=>Math.abs(v-a[i])>tol[i]);const rr=(v,s)=>gnf(Math.round(v/(s/10))*(s/10));rOK=!bad.some(Boolean);rd_=rOK?'อ่านพิกัดได้ถูกต้อง (คลาดไม่เกิน 1 ช่องเล็ก)':`อ่านค่าคลาดเกิน 1 ช่องเล็กที่ ${['x₁','y₁','x₂','y₂'].filter((_,i)=>bad[i]).join(', ')} · ค่าที่ถูกประมาณ (${rr(a[0],xs)}, ${rr(a[1],ys)}) และ (${rr(a[2],xs)}, ${rr(a[3],ys)})`}
+ add(rOK,'อ่านพิกัดจากกราฟ',rd_);
+ const sl=ginp(id,'sl'),own=r.every(fin)&&r[2]!==r[0]?(r[3]-r[1])/(r[2]-r[0]):NaN,aOK=fin(sl)&&fin(own)&&Math.abs(sl-own)<=Math.abs(own)*0.01+1e-12;
+ add(aOK,'คำนวณความชัน',!fin(sl)?'ยังไม่ได้กรอกความชัน':aOK?`Δy/Δx = (${r[3]} − ${r[1]}) / (${r[2]} − ${r[0]}) = ${gnf(own)}`:`จากพิกัดที่กรอก ความชันควรเป็น ${fin(own)?gnf(+own.toPrecision(4)):'–'}`);
+ let b=NaN;if(c.icpt){b=ginp(id,'b');const bOK=fin(b)&&fin(bS)&&Math.abs(b-bS)<=0.2*ys+1e-12;add(bOK,'อ่านจุดตัดแกนตั้ง',!fin(b)?'ยังไม่ได้กรอกจุดตัดแกน':bOK?`จุดตัดแกนตั้ง = ${gnf(b)}`:`จากเส้นที่ลาก จุดตัดแกนตั้งที่แกนนอน = 0 ประมาณ ${fin(bS)?gnf(+bS.toPrecision(3)):'–'}`)}
+ const res=ginp(id,'res'),exp_=c.out.f(sl,b),resOK=fin(res)&&fin(exp_)&&Math.abs(res-exp_)<=Math.abs(exp_)*0.02;
+ add(resOK,'คำนวณผลลัพธ์จากกราฟ',!fin(res)?'ยังไม่ได้กรอก'+c.out.lab:resOK?`${c.out.lab} = ${gnf(res)}`:`จากค่าที่หาได้ ผลลัพธ์ควรเป็น ${fin(exp_)?gnf(+exp_.toPrecision(4)):'–'} (${c.out.hint})`);
+ const Fv=fit(X,Yv);return{C,sl,mFit:Fv?Fv.m:NaN,bFit:Fv?Fv.b:NaN,res,resFit:Fv?c.out.f(Fv.m,Fv.b):NaN}}
+function gresult(id,root){const st=G[id].st,box=root.querySelector('.gpRes');if(!st.sub&&!RV.gid){box.innerHTML='';return}if(!st.sub){box.innerHTML='<p class="small">นักศึกษายังไม่ได้ส่งกราฟนี้</p>';return}
+ const R=gcheck(id),n=R.C.filter(c=>c.ok).length,c=GCFG[id];
+ box.innerHTML=`<div class="gscore"><b>ผลตรวจกราฟ ${n}/${R.C.length} รายการ</b><span class="small">ส่งเมื่อ ${esc(new Date(st.sub).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}))} · แก้ไขแล้วกดส่งใหม่ได้</span></div>`+(fin(R.mFit)?`<div class="res">${[['ความชันของนักศึกษา',fin(R.sl)?gnf(+R.sl.toPrecision(4)):'–'],['ความชันจากเส้นเฉลย',gnf(+R.mFit.toPrecision(4))],['% ความแตกต่างของความชัน',fin(R.sl)?(Math.abs(R.sl-R.mFit)/Math.abs(R.mFit)*100).toFixed(1)+' %':'–'],[c.out.lab+' จากเส้นเฉลย',gnf(+R.resFit.toPrecision(4))]].map(x=>`<div><span>${x[0]}</span><output>${x[1]}</output></div>`).join('')}</div>`:'')+`<ul class="gchecks">${R.C.map(x=>`<li class="${x.ok?'ok':'no'}"><b>${x.t}</b><span>${esc(x.d)}</span></li>`).join('')}</ul>`}
+function gsummary(id){const st=G[id]&&G[id].st;if(!st||!st.sub)return null;const R=gcheck(id);return R.C.filter(c=>c.ok).length+'/'+R.C.length}
+
+function gAll(){Object.keys(GCFG).forEach(id=>{gload(id);const root=document.querySelector(`.gp[data-gp="${id}"]`);if(root){gsync(root,id);gdraw(id)}})}
+const gid_=el=>{const r=el.closest('.gp');return r?r.dataset.gp:null};
+function gpush(id){const g=G[id];g.hist.push(JSON.stringify(g.st));if(g.hist.length>60)g.hist.shift()}
+function ggrid(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:(q.x-GL)/GD,y:(GT+GH-q.y)/GD}}
+const gdist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),gcl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let gdrag=null;
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest('.gsvg');if(!svg||RV.gid)return;const id=gid_(svg),g=G[id],st=g.st,P=ggrid(svg,e);if(P.x<-0.3||P.x>GN+0.3||P.y<-0.3||P.y>GM+0.3)return;
+ if(g.mode==='pt'){if(!gready(id)){gdraw(id);return}gpush(id);const k=st.pts.findIndex(p=>gdist(p,P)<0.16);if(k>=0)st.pts.splice(k,1);else st.pts.push({x:Math.round(gcl(P.x,0,GN)*10)/10,y:Math.round(gcl(P.y,0,GM)*10)/10});gsave(id);gdraw(id);return}
+ if(g.mode==='line'){if(!st.A){st.A={x:1,y:1};st.B={x:GN-1,y:GM-1}}const h=[st.A,st.B].find(h=>gdist(h,P)<0.35);if(h){gpush(id);gdrag={id,k:'h',h}}else{const q=gproj(st,P);if(gdist(q,P)<0.3){gpush(id);gdrag={id,k:'l',g0:P,A0:{...st.A},B0:{...st.B}}}else return}svg.setPointerCapture(e.pointerId);e.preventDefault();return}
+ if(g.mode==='slope'){if(!st.A)return;gpush(id);const q=gproj(st,P);let key=['P1','P2'].find(k=>st[k]&&gdist(st[k],P)<0.35);if(!key)key=!st.P1?'P1':!st.P2?'P2':(gdist(st.P1,P)<gdist(st.P2,P)?'P1':'P2');st[key]=q;gdrag={id,k:'p',key};svg.setPointerCapture(e.pointerId);gdraw(id)}});
+document.addEventListener('pointermove',e=>{if(!gdrag)return;const svg=document.querySelector(`.gp[data-gp="${gdrag.id}"] .gsvg`),st=G[gdrag.id].st,P=ggrid(svg,e);
+ if(gdrag.k==='h'){gdrag.h.x=gcl(P.x,0,GN);gdrag.h.y=gcl(P.y,0,GM)}else if(gdrag.k==='l'){const dx=P.x-gdrag.g0.x,dy=P.y-gdrag.g0.y;st.A={x:gdrag.A0.x+dx,y:gdrag.A0.y+dy};st.B={x:gdrag.B0.x+dx,y:gdrag.B0.y+dy}}else st[gdrag.key]=gproj(st,P);
+ if(gdrag.k!=='p'){if(st.P1)st.P1=gproj(st,st.P1);if(st.P2)st.P2=gproj(st,st.P2)}gdraw(gdrag.id)});
+const gend=()=>{if(gdrag){gsave(gdrag.id);gdrag=null}};document.addEventListener('pointerup',gend);document.addEventListener('pointercancel',gend);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gm],[data-ga]');if(!b||!b.closest('.gp'))return;const id=gid_(b),g=G[id],st=g.st;
+ if(b.dataset.gm){g.mode=b.dataset.gm;if(g.mode==='line'&&!st.A){st.A={x:1,y:1};st.B={x:GN-1,y:GM-1};gsave(id)}gdraw(id);return}
+ const a=b.dataset.ga;if(a==='undo'){const h=g.hist.pop();if(h){g.st=JSON.parse(h);gsave(id);gdraw(id)}}
+ if(a==='reset'){gpush(id);Object.assign(st,{pts:[],A:null,B:null,P1:null,P2:null,sub:0});gsave(id);gdraw(id)}
+ if(a==='submit'){st.sub=Date.now();gsave(id);gdraw(id);calc(GCFG[id].n);const r=b.closest('.gp').querySelector('.gpRes');r&&r.scrollIntoView({block:'nearest'})}});
+const gfield=e=>{const el=e.target.closest('.gp [data-f]');if(!el)return;const id=gid_(el),st=G[id].st,k=el.dataset.f;if(k.startsWith('i.'))st.in[k.slice(2)]=el.value;else st[k]=el.value;if(k==='xq'||k==='yq'){st[k[0]+'s']='';gfillScales(el.closest('.gp'),id)}gsave(id);gdraw(id)};
+document.addEventListener('input',gfield);document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')gfield(e)});
+function gstatic(id){const root=document.querySelector(`.gp[data-gp="${id}"]`);if(!root)return'';const st=G[id].st,c=GCFG[id];const q=k=>st[k]?QD[st[k]].n:'–';const rows=[['ปริมาณบนแกน',`แกนนอน ${q('xq')} · แกนตั้ง ${q('yq')}`],['ชื่อแกน',`${st.xt||'–'} · ${st.yt||'–'}`],['สเกลต่อช่องใหญ่',`${st.xs||'–'} · ${st.ys||'–'} (เริ่มที่ ${st.x0||'–'}, ${st.y0||'–'})`],['P₁, P₂',`(${st.in.x1||'–'}, ${st.in.y1||'–'}) · (${st.in.x2||'–'}, ${st.in.y2||'–'})`],['ความชัน',st.in.sl||'–']].concat(c.icpt?[['จุดตัดแกนตั้ง',st.in.b||'–']]:[]).concat([[c.out.lab,st.in.res||'–']]);
+ return `<div class="gpStatic"><h4>${c.title} (นักศึกษาเขียนเอง)</h4>${root.querySelector('svg').outerHTML.replace('<svg ','<svg style="width:100%;max-width:690px" ')}<table><tbody>${rows.map(r=>`<tr><th style="text-align:left">${r[0]}</th><td style="text-align:left">${esc(r[1])}</td></tr>`).join('')}</tbody></table>${root.querySelector('.gpRes').innerHTML}</div>`}
 
 /* ---------- grading data ---------- */
-const RUB=[['ข้อมูลและตารางบันทึกผล','บันทึกครบทุกช่อง หน่วยและเลขนัยสำคัญถูกต้อง ข้อมูลสมเหตุสมผล'],['กราฟและการวิเคราะห์','กราฟถูกแกนและหน่วย มีเส้นแนวโน้ม หาความชันและปริมาณที่ต้องการได้'],['การคำนวณและความคลาดเคลื่อน','แสดงวิธีคำนวณถูกต้อง หาเปอร์เซ็นต์ความคลาดเคลื่อนหรือความแตกต่างได้'],['อภิปรายและสรุปผล','สรุปตรงวัตถุประสงค์ อธิบายแหล่งของความคลาดเคลื่อนได้มีเหตุผล'],['คำถามท้ายการทดลอง','ตอบถูกต้อง แสดงเหตุผลหรือวิธีทำครบ']];
+const RUB=[['ข้อมูลและตารางบันทึกผล','บันทึกครบทุกช่อง หน่วยและเลขนัยสำคัญถูกต้อง ข้อมูลสมเหตุสมผล'],['กราฟและการวิเคราะห์','เขียนกราฟเองถูกแกน หน่วย และสเกล ลากเส้นตรงเหมาะสม หาความชันและปริมาณที่ต้องการได้ (ดูผลตรวจกราฟในตัวช่วยตรวจ)'],['การคำนวณและความคลาดเคลื่อน','แสดงวิธีคำนวณถูกต้อง หาเปอร์เซ็นต์ความคลาดเคลื่อนหรือความแตกต่างได้'],['อภิปรายและสรุปผล','สรุปตรงวัตถุประสงค์ อธิบายแหล่งของความคลาดเคลื่อนได้มีเหตุผล'],['คำถามท้ายการทดลอง','ตอบถูกต้อง แสดงเหตุผลหรือวิธีทำครบ']];
 const RLV=[['2','2 ครบถ้วนถูกต้อง'],['1.5','1.5 ดี ผิดเล็กน้อย'],['1','1 ทำได้บางส่วน'],['0.5','0.5 มีแต่ไม่ถูกต้อง'],['0','0 ไม่มี']];
 const CLV=[['1','1 ทำได้ด้วยตนเอง'],['0.5','0.5 ทำได้เมื่อแนะนำ'],['0','0 ทำไม่ได้']];
 const TEAM='ทำงานเป็นทีม ตรงเวลา ปฏิบัติอย่างปลอดภัย และจัดเก็บอุปกรณ์เรียบร้อย';
@@ -810,8 +969,8 @@ function gid(d,fallback){const ids=[0,1,2,3,4].map(i=>(d['info.id'+i]||'').trim(
 
 /* ---------- review mode ---------- */
 function setAllInputs(){document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''})}
-function enterReview(g,n){if(!TD.groups[g])return;if(!RV.gid)RV.stash=S;RV.gid=g;S=JSON.parse(JSON.stringify(TD.groups[g].data||{}));setAllInputs();document.querySelectorAll('[data-k]').forEach(el=>el.disabled=true);document.body.classList.add('review');refreshMeta();showSent();for(let i=1;i<=8;i++){calc(i);prog(i);renderGrade(i)}revBar(n);location.hash='#e'+n+'-rec'}
-function exitReview(){if(!RV.gid)return;S=RV.stash||{};RV.gid=null;RV.stash=null;setAllInputs();document.querySelectorAll('[data-k]').forEach(el=>el.disabled=false);document.body.classList.remove('review');refreshMeta();showSent();for(let i=1;i<=8;i++){calc(i);prog(i)}document.getElementById('revBar').hidden=true;renderTeacher();location.hash='#teacher'}
+function enterReview(g,n){if(!TD.groups[g])return;if(!RV.gid)RV.stash=S;RV.gid=g;S=JSON.parse(JSON.stringify(TD.groups[g].data||{}));setAllInputs();document.querySelectorAll('[data-k]').forEach(el=>el.disabled=true);document.body.classList.add('review');refreshMeta();showSent();gAll();for(let i=1;i<=8;i++){calc(i);prog(i);renderGrade(i)}revBar(n);location.hash='#e'+n+'-rec'}
+function exitReview(){if(!RV.gid)return;S=RV.stash||{};RV.gid=null;RV.stash=null;setAllInputs();document.querySelectorAll('[data-k]').forEach(el=>el.disabled=false);document.body.classList.remove('review');refreshMeta();showSent();gAll();for(let i=1;i<=8;i++){calc(i);prog(i)}document.getElementById('revBar').hidden=true;renderTeacher();location.hash='#teacher'}
 function revBar(n){const b=document.getElementById('revBar');const ids=Object.keys(TD.groups);b.hidden=false;b.querySelector('[data-rv=name]').textContent=gname(RV.gid)+(gsec(RV.gid)?' (ตอน '+gsec(RV.gid)+')':'');const s=b.querySelector('#rvExp');s.value=String(n||s.value||1);b.querySelector('[data-rv=pos]').textContent=(ids.indexOf(RV.gid)+1)+'/'+ids.length}
 function curExp(){const m=(location.hash||'').match(/^#e([1-8])/);return m?+m[1]:1}
 
@@ -823,7 +982,7 @@ function gradeTable(n,x,editable){const rsel=(i)=>editable?sel2(`r.${i}`,RLV,x.r
 const sel2=(k,opts,v)=>`<select class="in" data-g="${k}" aria-label="คะแนน"><option value="">–</option>${opts.map(o=>`<option value="${o[0]}"${String(v)===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
 function indicators(n){const sh=document.getElementById('sheet'+n);const els=[...sh.querySelectorAll('[data-k]')].filter(e=>e.type!=='date');const done=els.filter(e=>String(e.value).trim()!=='').length;const qa=Q[n].filter((q,i)=>String(S['e'+n+'.q'+(i+1)]||'').trim().length>0).length;const disc_=[...sh.querySelectorAll('textarea[data-k]')].filter(t=>!/\.q\d+$/.test(t.dataset.k));const dd=disc_.filter(t=>String(t.value).trim().length>=20).length;
  const res_=[...sh.querySelectorAll('.res > div')].map(d=>[d.querySelector('span').textContent,d.querySelector('output').textContent]).filter(x=>x[1]!=='—');
- return `<div class="res">${[['ความครบของแบบบันทึก',Math.round(done/Math.max(1,els.length)*100)+'%'],['ตอบคำถามท้ายการทดลอง',qa+'/'+Q[n].length+' ข้อ'],['เขียนอภิปราย/สรุป (≥20 ตัวอักษร)',dd+'/'+disc_.length+' ช่อง'],['วันที่ส่ง',fmtSent(S['e'+n+'.sent'])||'ไม่มีข้อมูล']].map(x=>`<div><span>${x[0]}</span><output>${esc(x[1])}</output></div>`).join('')}</div>${res_.length?`<p class="small" style="margin:4px 0">ผลลัพธ์ที่ระบบคำนวณจากข้อมูลของกลุ่ม: ${res_.map(x=>esc(x[0])+' = <b>'+esc(x[1])+'</b>').join(' · ')}</p>`:''}`}
+ return `<div class="res">${[['ความครบของแบบบันทึก',Math.round(done/Math.max(1,els.length)*100)+'%'],['ตอบคำถามท้ายการทดลอง',qa+'/'+Q[n].length+' ข้อ'],['เขียนอภิปราย/สรุป (≥20 ตัวอักษร)',dd+'/'+disc_.length+' ช่อง'],['วันที่ส่ง',fmtSent(S['e'+n+'.sent'])||'ไม่มีข้อมูล']].concat(Object.keys(GCFG).filter(id=>GCFG[id].n===n).map(id=>['กราฟที่เขียนเอง: '+GCFG[id].title,gsummary(id)?'ผ่าน '+gsummary(id)+' รายการ':'ยังไม่ส่ง'])).map(x=>`<div><span>${x[0]}</span><output>${esc(x[1])}</output></div>`).join('')}</div>${res_.length?`<p class="small" style="margin:4px 0">ผลลัพธ์ที่ระบบคำนวณจากข้อมูลของกลุ่ม: ${res_.map(x=>esc(x[0])+' = <b>'+esc(x[1])+'</b>').join(' · ')}</p>`:''}`}
 function renderGrade(n){const box=document.getElementById('grade'+n);if(!box)return;if(!RV.gid){box.innerHTML='';return}const x=gradeOf(RV.gid,n);
  box.innerHTML=`<h3>ส่วนสำหรับอาจารย์: ตรวจและให้คะแนน</h3><p class="small" style="margin-top:-6px">กลุ่ม: ${esc(gname(RV.gid))} · คะแนนบันทึกในเบราว์เซอร์ของอาจารย์เท่านั้น</p><h4>ตัวช่วยตรวจ</h4>${indicators(n)}
  <details class="key"><summary>แนวคำตอบคำถามท้ายการทดลอง</summary><ol>${KEYA[n].map(a=>'<li>'+a+'</li>').join('')}</ol></details>
@@ -1006,11 +1165,11 @@ function firstId(){return (S['info.id0']||'group').replace(/[^\w-]/g,'')}
 
 /* ---------- report ---------- */
 function reportHTML(n){calc(n);const src=document.getElementById('sheet'+n);const cl=src.cloneNode(true);cl.querySelectorAll('.bar').forEach(e=>e.remove());cl.querySelectorAll('.katex-html').forEach(e=>e.remove());
- const srcC=[...src.querySelectorAll('canvas')],cloC=[...cl.querySelectorAll('canvas')];cloC.forEach((c,i)=>{const im=document.createElement('img');try{im.src=srcC[i].toDataURL('image/png')}catch(e){}im.style.cssText='width:100%;height:auto';c.replaceWith(im)});
+ const srcC=[...src.querySelectorAll('canvas')],cloC=[...cl.querySelectorAll('canvas')];cloC.forEach((c,i)=>{const im=document.createElement('img');try{im.src=srcC[i].toDataURL('image/png')}catch(e){}im.style.cssText='width:100%;height:auto';c.replaceWith(im)});cl.querySelectorAll('.gated.locked').forEach(e=>e.remove());cl.querySelectorAll('.gp').forEach(e=>{const d=document.createElement('div');d.innerHTML=gstatic(e.dataset.gp);e.replaceWith(d)});
  cl.querySelectorAll('select').forEach(s=>{const sp=document.createElement('span');sp.textContent=s.value||'–';s.replaceWith(sp)});
  cl.querySelectorAll('input').forEach(i=>{const sp=document.createElement('span');sp.className='v';sp.textContent=S[i.dataset.k]??(i.placeholder&&/^[\d.e+-]+$/.test(i.placeholder)?i.placeholder:'');i.replaceWith(sp)});
  cl.querySelectorAll('textarea').forEach(t=>{const d=document.createElement('div');d.className='ta';d.textContent=S[t.dataset.k]||'';t.replaceWith(d)});
- return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานการทดลองที่ ${n} ${esc(EX[n].t)}</title><link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet"><style>body{font:15px/1.6 Sarabun,sans-serif;color:#111;max-width:900px;margin:24px auto;padding:0 18px}h3,h4{font-family:"Bai Jamjuree",Sarabun,sans-serif}h3{font-size:21px;margin:0}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{border:1px solid #999;padding:4px 6px;text-align:center}th{background:#eee}.sheetHead{border-bottom:2px solid #111;padding-bottom:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.meta,.small{color:#555;font-size:13px}.members{columns:2;font-size:14px}.res{display:flex;flex-wrap:wrap;gap:8px}.res div{border:1px solid #bbb;border-radius:6px;padding:4px 10px}.res span{display:block;font-size:12px;color:#555}.res output{font-weight:700;font-size:17px}.ta{border:1px solid #ccc;min-height:3em;padding:6px 8px;white-space:pre-wrap;border-radius:4px}.qq{display:block;font-weight:600;margin:10px 0 4px}.work{background:#f4f4f4;padding:6px 10px;border-radius:6px;overflow-x:auto}.chart{border:1px solid #ccc;margin:8px 0;break-inside:avoid}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.okc{color:#1a7f45}.bad{color:#b8560a}.frm{display:flex;flex-wrap:wrap;gap:4px 18px}.frm label{font-size:13px;color:#555;margin-right:6px}.v{font-weight:600}math{font-size:1.1em}.work math[display=block]{margin:.3em 0}.gbox{margin-top:24px;border-top:2px solid #111;break-inside:avoid}.gbox td.l{text-align:left}@media print{body{margin:0}}</style></head><body>${cl.outerHTML}<div class="gbox"><h3>สำหรับอาจารย์ผู้ตรวจ</h3>${gradeTable(n,RV.gid?gradeOf(RV.gid,n):{r:[],c:[],note:''},false)}<p><b>ข้อเสนอแนะ:</b> ${RV.gid?esc(gradeOf(RV.gid,n).note)||'–':'..........................................................................................'}</p></div>${labData(n)}<p class="small">สร้างจากแบบบันทึกผลออนไลน์ ${new Date().toLocaleString('th-TH')}</p></body></html>`}
+ return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานการทดลองที่ ${n} ${esc(EX[n].t)}</title><link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet"><style>body{font:15px/1.6 Sarabun,sans-serif;color:#111;max-width:900px;margin:24px auto;padding:0 18px}h3,h4{font-family:"Bai Jamjuree",Sarabun,sans-serif}h3{font-size:21px;margin:0}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{border:1px solid #999;padding:4px 6px;text-align:center}th{background:#eee}.sheetHead{border-bottom:2px solid #111;padding-bottom:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.meta,.small{color:#555;font-size:13px}.members{columns:2;font-size:14px}.res{display:flex;flex-wrap:wrap;gap:8px}.res div{border:1px solid #bbb;border-radius:6px;padding:4px 10px}.res span{display:block;font-size:12px;color:#555}.res output{font-weight:700;font-size:17px}.ta{border:1px solid #ccc;min-height:3em;padding:6px 8px;white-space:pre-wrap;border-radius:4px}.qq{display:block;font-weight:600;margin:10px 0 4px}.work{background:#f4f4f4;padding:6px 10px;border-radius:6px;overflow-x:auto}.chart{border:1px solid #ccc;margin:8px 0;break-inside:avoid}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.okc{color:#1a7f45}.bad{color:#b8560a}.frm{display:flex;flex-wrap:wrap;gap:4px 18px}.frm label{font-size:13px;color:#555;margin-right:6px}.v{font-weight:600}math{font-size:1.1em}.work math[display=block]{margin:.3em 0}.gbox{margin-top:24px;border-top:2px solid #111;break-inside:avoid}.gbox td.l{text-align:left}:root{--ink:#111;--bg:#fff;--blue:#1d64c8;--red:#d7261c;--gmin:#d6e8f5;--gmaj:#8fbbe0;--fit:#e08a00;--line:#ccc;--mut:#555;--ok:#1a7f45;--warn:#b8560a;--soft:#f4f4f4}svg text{font:500 13px Sarabun,sans-serif;fill:#111}.gpStatic{border:1px solid #999;border-radius:8px;padding:10px;margin:12px 0;break-inside:avoid}.gpStatic td,.gpStatic th{text-align:left}.gscore b{font-size:16px;margin-right:10px}.gchecks{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.gchecks li{border:1px solid #ccc;border-radius:6px;padding:4px 8px;font-size:13px}.gchecks li.ok b::before{content:'✓ ';color:#1a7f45}.gchecks li.no b::before{content:'! ';color:#b8560a}.gchecks b,.gchecks span{display:block}@media print{body{margin:0}}</style></head><body>${cl.outerHTML}<div class="gbox"><h3>สำหรับอาจารย์ผู้ตรวจ</h3>${gradeTable(n,RV.gid?gradeOf(RV.gid,n):{r:[],c:[],note:''},false)}<p><b>ข้อเสนอแนะ:</b> ${RV.gid?esc(gradeOf(RV.gid,n).note)||'–':'..........................................................................................'}</p></div>${labData(n)}<p class="small">สร้างจากแบบบันทึกผลออนไลน์ ${new Date().toLocaleString('th-TH')}</p></body></html>`}
 
 function labData(n){const d={};Object.keys(S).forEach(k=>{if(k.startsWith('info.')||k.startsWith('e'+n+'.'))d[k]=S[k]});return '<script type="application/json" id="lab-data">'+JSON.stringify({app:KEY,exp:n,data:d}).replace(/</g,'\\u003c')+'<'+'/script>'}
 const fmtSent=v=>{const t=+v;return t?new Date(t).toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'})+' น.':''};
@@ -1023,11 +1182,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
  if(a==='report'){stampSent(n);saveFile(`รายงานการทดลองที่${n}-${firstId()}${RV.gid?'-ตรวจแล้ว':''}.html`,reportHTML(n),'text/html')}
  if(a==='print'){const inFrame=window.self!==window.top;if(inFrame&&window.claude){dialog('พิมพ์จากหน้านี้ไม่ได้','<p>หน้าที่เปิดในหน้าต่างของ Claude พิมพ์โดยตรงไม่ได้ ให้กด “ดาวน์โหลดรายงาน” แล้วเปิดไฟล์ในเบราว์เซอร์ จากนั้นสั่งพิมพ์หรือบันทึกเป็น PDF</p>',[['ปิด',''],['ดาวน์โหลดรายงาน','pri',()=>{stampSent(n);saveFile(`รายงานการทดลองที่${n}-${firstId()}.html`,reportHTML(n),'text/html')}]]);return}
   stampSent(n);document.querySelectorAll('.view').forEach(v=>v.classList.remove('printme'));const v=document.getElementById('v-e'+n);v.classList.add('printme');showTab(n,'rec');setTimeout(()=>{try{window.print()}catch(e){}},150)}
- if(a==='clear')dialog('ล้างข้อมูลการทดลองที่ '+n+'?','<p>ค่าที่กรอกในแบบบันทึกผลการทดลองนี้จะถูกลบ ข้อมูลกลุ่มและการทดลองอื่นยังอยู่</p>',[['ยกเลิก',''],['ล้างข้อมูล','pri',()=>{Object.keys(S).forEach(k=>{if(k.startsWith('e'+n+'.'))delete S[k]});document.querySelectorAll(`#sheet${n} [data-k]`).forEach(el=>el.value='');persist();calc(n);prog(n);showSent();toast('ล้างข้อมูลแล้ว')}]]);
- if(a==='resetAll')dialog('ล้างข้อมูลทั้งหมด?','<p>ข้อมูลกลุ่มและผลการทดลองทั้ง 8 การทดลองในเบราว์เซอร์นี้จะถูกลบ แนะนำให้ส่งออกไฟล์ข้อมูลเก็บไว้ก่อน</p>',[['ยกเลิก',''],['ล้างทั้งหมด','pri',()=>{S={};document.querySelectorAll('[data-k]').forEach(el=>el.value='');persist();refreshMeta();for(let i=1;i<=8;i++){calc(i);prog(i)}showSent();toast('ล้างข้อมูลทั้งหมดแล้ว')}]]);
+ if(a==='clear')dialog('ล้างข้อมูลการทดลองที่ '+n+'?','<p>ค่าที่กรอกในแบบบันทึกผลการทดลองนี้จะถูกลบ ข้อมูลกลุ่มและการทดลองอื่นยังอยู่</p>',[['ยกเลิก',''],['ล้างข้อมูล','pri',()=>{Object.keys(S).forEach(k=>{if(k.startsWith('e'+n+'.'))delete S[k]});document.querySelectorAll(`#sheet${n} [data-k]`).forEach(el=>el.value='');persist();gAll();calc(n);prog(n);showSent();toast('ล้างข้อมูลแล้ว')}]]);
+ if(a==='resetAll')dialog('ล้างข้อมูลทั้งหมด?','<p>ข้อมูลกลุ่มและผลการทดลองทั้ง 8 การทดลองในเบราว์เซอร์นี้จะถูกลบ แนะนำให้ส่งออกไฟล์ข้อมูลเก็บไว้ก่อน</p>',[['ยกเลิก',''],['ล้างทั้งหมด','pri',()=>{S={};document.querySelectorAll('[data-k]').forEach(el=>el.value='');persist();refreshMeta();gAll();for(let i=1;i<=8;i++){calc(i);prog(i)}showSent();toast('ล้างข้อมูลทั้งหมดแล้ว')}]]);
  if(a==='export')saveFile(`ข้อมูลปฏิบัติการฟิสิกส์-${firstId()}-${stamp()}.json`,JSON.stringify({app:KEY,saved:new Date().toISOString(),data:S},null,1),'application/json');
  if(a==='import')document.getElementById('fileIn').click()});
-document.getElementById('fileIn').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const j=JSON.parse(await fl.text());const d=j&&j.data&&typeof j.data==='object'?j.data:j;if(!d||typeof d!=='object')throw 0;const clean={};Object.keys(d).forEach(k=>{if(/^(info|e[1-8])\.[\w.]+$/.test(k)&&(typeof d[k]==='string'||typeof d[k]==='number'))clean[k]=String(d[k])});S=Object.assign(S,clean);document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});persist();refreshMeta();for(let i=1;i<=8;i++){calc(i);prog(i)}showSent();toast('นำเข้าข้อมูล '+Object.keys(clean).length+' ช่องแล้ว')}catch(err){dialog('นำเข้าไม่สำเร็จ','<p>ไฟล์นี้ไม่ใช่ไฟล์ข้อมูลของแบบบันทึกผลนี้</p>',[['ปิด','pri']])}});
+document.getElementById('fileIn').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const j=JSON.parse(await fl.text());const d=j&&j.data&&typeof j.data==='object'?j.data:j;if(!d||typeof d!=='object')throw 0;const clean={};Object.keys(d).forEach(k=>{if(/^(info|e[1-8])\.[\w.]+$/.test(k)&&(typeof d[k]==='string'||typeof d[k]==='number'))clean[k]=String(d[k])});S=Object.assign(S,clean);document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});persist();refreshMeta();gAll();for(let i=1;i<=8;i++){calc(i);prog(i)}showSent();toast('นำเข้าข้อมูล '+Object.keys(clean).length+' ช่องแล้ว')}catch(err){dialog('นำเข้าไม่สำเร็จ','<p>ไฟล์นี้ไม่ใช่ไฟล์ข้อมูลของแบบบันทึกผลนี้</p>',[['ปิด','pri']])}});
 window.addEventListener('beforeprint',()=>document.querySelectorAll('textarea.in').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}));
 window.addEventListener('afterprint',()=>document.querySelectorAll('.view').forEach(v=>v.classList.remove('printme')));
 
@@ -1058,7 +1217,7 @@ function drawLens(){const box=document.getElementById('lensFig');if(!box)return;
 document.addEventListener('input',e=>{if(e.target.id==='lensS')drawLens()});
 
 /* ---------- init ---------- */
-showSaved();showSent();for(let i=1;i<=8;i++){prog(i)}decoder();route();
+showSaved();showSent();gAll();for(let i=1;i<=8;i++){prog(i)}decoder();route();
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawLens();drawRC()},150)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{pal();Object.keys(CH).forEach(k=>{CH[k].destroy();delete CH[k]});const v=document.querySelector('.view.on');if(v&&v.dataset.n)calc(+v.dataset.n)});
 new MutationObserver(()=>{pal();Object.keys(CH).forEach(k=>{CH[k].destroy();delete CH[k]});const v=document.querySelector('.view.on');if(v&&v.dataset.n)calc(+v.dataset.n)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
