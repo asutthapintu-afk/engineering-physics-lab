@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ปฏิบัติการฟิสิกส์สำหรับวิศวกร</title>
+<title>ปฏิบัติการฟิสิกส์สำหรับวิศวกรรมศาสตร์ 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -55,7 +55,7 @@ a{color:var(--blue)}img{max-width:100%;height:auto}
  <div class="wrap">
   <a class="brand" href="#home" aria-label="หน้าแรก">
    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="2" width="28" height="30" rx="5" fill="#2c3339" stroke="#56616b"/><rect x="7" y="6" width="20" height="10" rx="2" fill="#eef3e6"/><path d="M10 14 L20 8" stroke="#d7261c" stroke-width="1.6"/><circle cx="17" cy="24" r="4.5" fill="#11161a" stroke="#8a96a1"/><circle cx="8" cy="28" r="1.6" fill="#111"/><circle cx="26" cy="28" r="1.6" fill="#d7261c"/></svg>
-   <span>ปฏิบัติการฟิสิกส์สำหรับวิศวกร</span>
+   <span>ปฏิบัติการฟิสิกส์สำหรับวิศวกรรมศาสตร์ 2</span>
   </a>
   <nav class="rail" id="rail" aria-label="การทดลอง"></nav>
  </div>
@@ -75,6 +75,7 @@ a{color:var(--blue)}img{max-width:100%;height:auto}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:28px 34px}
 .hero h1{font-size:clamp(32px,4.6vw,50px);color:#fff;text-wrap:balance;margin-bottom:.35em}
 .hero p{color:#c9d1d8;margin:0 0 14px;max-width:36em}
+.hero p.course{color:#fff;font:600 17px/1.4 "Bai Jamjuree",sans-serif;margin:-4px 0 10px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:10px}
 .hero .btn{background:transparent;color:#fff;border-color:#55606a}
 .hero .btn.pri{background:var(--red);border-color:var(--red)}
@@ -214,6 +215,7 @@ input.in:disabled,select.in:disabled,textarea.in:disabled{opacity:1;color:var(--
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>(()=>{
 'use strict';
+const COURSE={code:'216612154',name:'ฟิสิกส์สำหรับวิศวกรรมศาสตร์ 2'};
 /* ---------- state ---------- */
 const KEY='phys-eng-lab-v1';
 let S={};
@@ -871,10 +873,10 @@ pal();
 /* ---------- build views ---------- */
 const app=document.getElementById('app');
 const membersHTML=()=>{const rows=[0,1,2,3,4].map(i=>{const n=S['info.n'+i],d=S['info.id'+i];return n||d?`<li>${esc(n||'…')} <span class="small">รหัส ${esc(d||'…')}</span></li>`:''}).join('');return rows||'<li class="small">ยังไม่ได้กรอกรายชื่อ กรอกที่หน้าแรก</li>'};
-const metaHTML=()=>`สาขาวิชา ${esc(S['info.major']||'…')} · คณะ ${esc(S['info.fac']||'…')} · กลุ่ม/ตอน ${esc(S['info.sec']||'…')} · อาจารย์ผู้สอน ${esc(S['info.teacher']||'…')}`;
+const metaHTML=()=>`รายวิชา ${COURSE.code} ${COURSE.name} · สาขาวิชา ${esc(S['info.major']||'…')} · คณะ ${esc(S['info.fac']||'…')} · กลุ่ม/ตอน ${esc(S['info.sec']||'…')} · อาจารย์ผู้สอน ${esc(S['info.teacher']||'…')}`;
 
 function homeHTML(){return `<section class="view" id="v-home">
-<div class="hero"><div class="wrap"><div><h1>คู่มือและแบบบันทึกผลปฏิบัติการฟิสิกส์สำหรับวิศวกร</h1><p>8 การทดลอง ไฟฟ้ากระแสตรงและทัศนศาสตร์ อ่านวิธีทดลอง กรอกผลที่โต๊ะปฏิบัติการ ระบบคำนวณ วาดกราฟ และหาความชันให้ทันที แล้วส่งออกเป็นรายงานเพื่อพิมพ์หรือส่งอาจารย์</p><div class="acts"><a class="btn pri" href="#e1">เริ่มการทดลองที่ 1</a><a class="btn" href="#group">กรอกข้อมูลกลุ่ม</a></div></div>
+<div class="hero"><div class="wrap"><div><h1>คู่มือและแบบบันทึกผลปฏิบัติการฟิสิกส์สำหรับวิศวกรรมศาสตร์ 2</h1><p class="course">รายวิชา ${COURSE.code} ${COURSE.name}</p><p>8 การทดลอง ไฟฟ้ากระแสตรงและทัศนศาสตร์ อ่านวิธีทดลอง กรอกผลที่โต๊ะปฏิบัติการ ระบบคำนวณ วาดกราฟ และหาความชันให้ทันที แล้วส่งออกเป็นรายงานเพื่อพิมพ์หรือส่งอาจารย์</p><div class="acts"><a class="btn pri" href="#e1">เริ่มการทดลองที่ 1</a><a class="btn" href="#group">กรอกข้อมูลกลุ่ม</a></div></div>
 <div class="heroFig">${heroSVG()}</div></div></div>
 <div class="wrap homeGrid"><div><h2>การทดลอง</h2><ol class="xlist">${[1,2,3,4,5,6,7,8].map(n=>`<li><a href="#e${n}"><span class="xn">${n}</span><span><span class="xt">${EX[n].t}</span><span class="xs">${EX[n].s}</span></span><span class="xp"><span data-prog="${n}">0%</span><i><b data-progb="${n}" style="width:0"></b></i></span></a></li>`).join('')}</ol></div>
 <div><div class="panel" id="group"><h3>ข้อมูลกลุ่มผู้ทดลอง</h3><p class="small" style="margin-top:-6px">กรอกครั้งเดียว ใช้กับแบบบันทึกผลทุกการทดลอง</p>
