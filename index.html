@@ -226,6 +226,8 @@ input.in:disabled,select.in:disabled,textarea.in:disabled{opacity:1;color:var(--
 .gchecks b{display:block}.gchecks span{color:var(--mut);font-size:14px}
 .gser{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.gser button{font:600 15px Sarabun,sans-serif;min-height:40px;padding:4px 12px;border-radius:999px;border:2px solid var(--sc);background:var(--bg);color:var(--ink);cursor:pointer}.gser button.on{background:var(--sc);color:#fff}
 .ggrp{font:600 16px "Bai Jamjuree",sans-serif;margin:12px 0 0}
+.scw{display:inline-flex;align-items:center;gap:4px;width:100%}.scw .in{flex:1 1 auto}.mk{font-size:13px;white-space:nowrap;font-weight:600}.mk.ok{color:var(--ok)}.mk.no{color:var(--warn)}input.in.okb,select.in.okb{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}input.in.nob,select.in.nob{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.ckbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 14px}
 .gated.locked>*{display:none!important}
 .gated.locked::before{content:"กราฟและผลคำนวณจากระบบจะแสดงให้เทียบหลังส่งกราฟที่เขียนเอง";display:block;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--mut);font-size:15px;margin:10px 0}
 @media print{
@@ -360,7 +362,7 @@ MAN[1]=()=>String.raw`
 <p>ตัวต้านทาน (resistor) ทำหน้าที่จำกัดกระแสในวงจร ความต้านทานมีหน่วยโวลต์ต่อแอมแปร์ หรือโอห์ม (Ω) ค่าความต้านทานพิมพ์เป็นแถบสีบนตัวต้านทาน</p>
 <div class="scroll"><table class="t"><thead><tr><th>สี</th><th>ตัวเลข</th><th>ตัวคูณ</th><th>ค่าคลาดเคลื่อน</th></tr></thead><tbody>${COL.map(c=>`<tr><td class="l"><span class="swatch" style="background:${c[1]}"></span>${c[0]}</td><td>${c[2]??'–'}</td><td>10${sup(c[3])}</td><td>${c[4]===null?'–':'±'+c[4]+' %'}</td></tr>`).join('')}</tbody></table></div>
 <p><b>แบบ 4 แถบ:</b> แถบที่ 1 และ 2 เป็นตัวเลขหลักที่ 1 และ 2 แถบที่ 3 เป็นตัวคูณ \(10^n\) แถบที่ 4 เป็นค่าคลาดเคลื่อน เช่น แดง-ดำ-ทอง-ทอง \(=20\times10^{-1}=2.0\ \Omega\pm5\%\)<br><b>แบบ 5 แถบ:</b> แถบที่ 1–3 เป็นตัวเลข 3 หลัก แถบที่ 4 เป็นตัวคูณ แถบที่ 5 เป็นค่าคลาดเคลื่อน เช่น เขียว-ดำ-ส้ม-เงิน-น้ำตาล \(=503\times10^{-2}=5.03\ \Omega\pm1\%\)</p>
-<div class="sim" id="decoder"><div class="ctl"><b>ลองอ่านแถบสี</b><label><input type="checkbox" id="dec5"> แบบ 5 แถบ</label></div><div id="decSvg"></div><div class="ctl" id="decSel"></div><div class="big" id="decOut">—</div></div>
+<div class="sim" id="decoder"><div class="ctl"><b>ฝึกอ่านแถบสี</b> <span class="small">เลือกสีของแต่ละแถบ แล้วคำนวณค่าเอง ก่อนกดตรวจ</span><label><input type="checkbox" id="dec5"> แบบ 5 แถบ</label></div><div id="decSvg"></div><div class="ctl" id="decSel"></div><div class="big" id="decOut">—</div></div>
 <h3>อุปกรณ์</h3><ol><li>มัลติมิเตอร์แบบเข็ม 1 เครื่อง</li><li>แหล่งจ่ายไฟฟ้ากระแสตรง 0–12 V 1 เครื่อง</li><li>แผงทดลองวงจรไฟฟ้ากระแสตรงและสายต่อวงจร 1 ชุด</li><li>ตัวต้านทานค่าต่าง ๆ อย่างน้อย 5 ตัว และตัวต้านทาน 500 Ω, 1 kΩ</li></ol>
 <div class="part"><h3>ตอนที่ 1 การใช้มัลติมิเตอร์วัดความต้านทาน</h3>
 ${photo('ohm','รูปที่ 1.2 (ก) การปรับศูนย์โอห์ม (ข) การวัดความต้านทาน','560px')}
@@ -708,27 +710,43 @@ const REC={};
 const DCV=[['0.1','0.1 V'],['0.5','0.5 V'],['2.5','2.5 V'],['10','10 V'],['50','50 V'],['250','250 V'],['1000','1000 V']];
 const DCA=[['0.05','50 µA'],['2.5','2.5 mA'],['25','25 mA'],['250','250 mA']];
 REC[1]=()=>{
- const r1=[0,1,2,3,4].map(i=>`<tr><td>${i+1}</td><td class="l"><div style="display:flex;gap:4px;min-width:30em">${[0,1,2,3].map(j=>sel(`e1.b.${i}.${j}`,j<2?DIG:j===2?MUL:TOL,`แถบที่ ${j+1} ตัวที่ ${i+1}`)).join('')}</div></td>${cc('e1.nom.'+i)}${ci('e1.m.'+i,'Ω','ค่าจากมัลติมิเตอร์ ตัวที่ '+(i+1))}${cc('e1.d.'+i)}${cc('e1.ok.'+i)}</tr>`);
+ const yn=[['ใช่','ใช่'],['ไม่ใช่','ไม่ใช่']];
+ const r1=[0,1,2,3,4].map(i=>`<tr><td>${i+1}</td><td class="l"><div style="display:flex;gap:4px;min-width:24em">${[0,1,2,3].map(j=>sel(`e1.b.${i}.${j}`,ALLC,`สีแถบที่ ${j+1} ตัวที่ ${i+1}`)).join('')}</div></td>`
+  +cscf(`e1.n.${i}.0`,1,'t1',()=>{const c=bandCol(i,0);return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 1'})
+  +cscf(`e1.n.${i}.1`,1,'t1',()=>{const c=bandCol(i,1);return c&&c[2]!==null?c[2]:NaN},{abs:0,al:'ตัวเลขแถบ 2'})
+  +cscf(`e1.n.${i}.2`,1,'t1',()=>{const c=bandCol(i,2);return c?10**c[3]:NaN},{tol:1e-6,al:'ตัวคูณ'})
+  +cscf(`e1.n.${i}.3`,1,'t1',()=>{const c=bandCol(i,3);return c&&c[4]!==null?c[4]:NaN},{abs:0,al:'ค่าคลาดเคลื่อน %'})
+  +cscf('e1.R.'+i,1,'t1',()=>e1R(i),{tol:0.005,al:'ค่าความต้านทานตามแถบสี'})
+  +ci('e1.m.'+i,'Ω','ค่าจากมัลติมิเตอร์ ตัวที่ '+(i+1))
+  +cscf('e1.pd.'+i,1,'t1',()=>pe(num('e1.m.'+i),e1Rs(i)),{abs:0.2,al:'% ต่าง'})
+  +cscf('e1.in.'+i,1,'t1',()=>{const t=bandCol(i,3),p=e1pd(i);if(!t||t[4]===null||!fin(p))return '';return p<=t[4]?'ใช่':'ไม่ใช่'},{sel:yn,al:'อยู่ในช่วงค่าคลาดเคลื่อน'})+'</tr>');
  const E=[6,9,12];
- const r2=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.v1r.'+i,DCV,'ย่านวัด V1')}</td>${ci('e1.v1s.'+i,'','ค่าบนสเกล V1')}${ci('e1.v1.'+i,'V','V1 ที่วัดได้')}${cc('e1.v1t.'+i)}<td>${sel('e1.v2r.'+i,DCV,'ย่านวัด V2')}</td>${ci('e1.v2s.'+i,'','ค่าบนสเกล V2')}${ci('e1.v2.'+i,'V','V2 ที่วัดได้')}${cc('e1.v2t.'+i)}${cc('e1.vs.'+i)}</tr>`);
- const r3=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.ir.'+i,DCA,'ย่านวัดกระแส')}</td>${ci('e1.is.'+i,'','ค่าบนสเกล')}${ci('e1.i.'+i,'mA','กระแสที่วัดได้')}${cc('e1.it.'+i)}${cc('e1.id.'+i)}</tr>`);
- return `<h4>ตอนที่ 1 การวัดความต้านทาน</h4><p class="small">ตารางที่ 1.1 เลือกสีของแต่ละแถบ ระบบจะอ่านค่าให้ (สำหรับตัวต้านทาน 4 แถบ)</p>
- ${table('<tr><th>ที่</th><th>แถบสี 1–4</th><th>ค่าจากแถบสี</th><th>ค่าจากมัลติมิเตอร์ (Ω)</th><th>% ต่างจากค่าระบุ</th><th>อยู่ในค่าคลาดเคลื่อน?</th></tr>',r1)}
+ const r2=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.v1r.'+i,DCV,'ย่านวัด V1')}</td>${ci('e1.v1s.'+i,'','ค่าบนสเกล V1')}${ci('e1.v1.'+i,'V','V1 ที่วัดได้')}`+cscf('e1.v1t.'+i,1,'t2',()=>{const[a,b]=R12();return e*a/(a+b)},{al:'V1 ทฤษฎี'})+`<td>${sel('e1.v2r.'+i,DCV,'ย่านวัด V2')}</td>${ci('e1.v2s.'+i,'','ค่าบนสเกล V2')}${ci('e1.v2.'+i,'V','V2 ที่วัดได้')}`+cscf('e1.v2t.'+i,1,'t2',()=>{const[a,b]=R12();return e*b/(a+b)},{al:'V2 ทฤษฎี'})+cscf('e1.vs.'+i,1,'t2',()=>{const a=num('e1.v1.'+i),b=num('e1.v2.'+i);return fin(a)&&fin(b)?a+b:NaN},{abs:0.011,al:'V1+V2'})+'</tr>');
+ const r3=E.map((e,i)=>`<tr><td>${e}</td><td>${sel('e1.ir.'+i,DCA,'ย่านวัดกระแส')}</td>${ci('e1.is.'+i,'','ค่าบนสเกล')}${ci('e1.i.'+i,'mA','กระแสที่วัดได้')}`+cscf('e1.it.'+i,1,'t3',()=>{const[a,b]=R12();return e/(a+b)*1000},{al:'I ทฤษฎี'})+cscf('e1.id.'+i,1,'t3',()=>{const[a,b]=R12();const t=num('e1.it.'+i);return pe(num('e1.i.'+i),fin(t)?t:e/(a+b)*1000)},{abs:0.2,al:'% ความคลาดเคลื่อน'})+'</tr>');
+ return `<h4>ตอนที่ 1 การวัดความต้านทาน</h4><p class="small">ตารางที่ 1.1 เลือกสีของแต่ละแถบตามตัวต้านทานจริง แล้วเขียนตัวเลขที่แต่ละแถบแทน คำนวณค่าความต้านทาน และเปรียบเทียบกับค่าที่วัดได้</p>
+ <div class="work">\\(R=(\\text{ตัวเลขแถบ 1}\\times10+\\text{ตัวเลขแถบ 2})\\times\\text{ตัวคูณ}\\qquad \\%\\,\\text{ต่าง}=\\dfrac{|R_\\text{วัด}-R_\\text{แถบสี}|}{R_\\text{แถบสี}}\\times100\\) · ตัวคูณให้เขียนเป็นตัวเลข เช่น 100 หรือ 0.1</div>
+ ${table('<tr><th rowspan="2">ที่</th><th rowspan="2">สีแถบ 1–4</th><th colspan="4">ตัวเลขที่แถบสีแทน</th><th rowspan="2">R ตามแถบสี (Ω)</th><th rowspan="2">R จากมัลติมิเตอร์ (Ω)</th><th rowspan="2">% ต่างจากค่าระบุ</th><th rowspan="2">อยู่ในช่วงค่าคลาดเคลื่อน?</th></tr><tr><th>แถบ 1</th><th>แถบ 2</th><th>ตัวคูณ</th><th>± %</th></tr>',r1)}
+ ${ckBtn(1,'t1')}
  ${disc('e1.d1','วิจารณ์และสรุปผลตอนที่ 1')}${disc('e1.p1','บันทึกข้อควรระวังและวิธีใช้ย่านโอห์มมิเตอร์')}
  <h4>ตอนที่ 2 การวัดความต่างศักย์ไฟฟ้ากระแสตรง</h4>
  <div class="frm" style="max-width:520px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><label for="${kid('e1.R1')}">R₁ ที่ใช้ (Ω)</label>${inp('e1.R1','500')}</div><div><label for="${kid('e1.R2')}">R₂ ที่ใช้ (Ω)</label>${inp('e1.R2','1000')}</div></div>
- <p class="small">ตารางที่ 1.2 ความต่างศักย์ในวงจรอนุกรม (ค่าทฤษฎีจากการแบ่งแรงดัน \\(V_1=E\\,R_1/(R_1+R_2)\\))</p>
- ${table('<tr><th rowspan="2">E (V)</th><th colspan="4">V₁</th><th colspan="4">V₂</th><th rowspan="2">V₁+V₂ (V)</th></tr><tr><th>ย่านวัด</th><th>ค่าบนสเกล</th><th>ค่าที่วัดได้ (V)</th><th>ทฤษฎี (V)</th><th>ย่านวัด</th><th>ค่าบนสเกล</th><th>ค่าที่วัดได้ (V)</th><th>ทฤษฎี (V)</th></tr>',r2)}
+ <p class="small">ตารางที่ 1.2 ความต่างศักย์ในวงจรอนุกรม คำนวณค่าทฤษฎีจากการแบ่งแรงดัน \\(V_1=E\\,\\dfrac{R_1}{R_1+R_2}\\), \\(V_2=E\\,\\dfrac{R_2}{R_1+R_2}\\) และหาผลรวม \\(V_1+V_2\\) จากค่าที่วัดได้</p>
+ ${table('<tr><th rowspan="2">E (V)</th><th colspan="4">V₁</th><th colspan="4">V₂</th><th rowspan="2">V₁+V₂ ที่วัดได้ (V)</th></tr><tr><th>ย่านวัด</th><th>ค่าบนสเกล</th><th>ค่าที่วัดได้ (V)</th><th>ทฤษฎี (V)</th><th>ย่านวัด</th><th>ค่าบนสเกล</th><th>ค่าที่วัดได้ (V)</th><th>ทฤษฎี (V)</th></tr>',r2)}
+ ${ckBtn(1,'t2')}
  ${disc('e1.d2','วิจารณ์และสรุปผลตอนที่ 2')}${disc('e1.p2','บันทึกข้อควรระวังและวิธีใช้ย่าน DCV')}
- <h4>ตอนที่ 3 การวัดกระแสไฟฟ้ากระแสตรง</h4><p class="small">ตารางที่ 1.3 กระแสในวงจรอนุกรม (ทฤษฎี \\(I=E/(R_1+R_2)\\))</p>
+ <h4>ตอนที่ 3 การวัดกระแสไฟฟ้ากระแสตรง</h4><p class="small">ตารางที่ 1.3 กระแสในวงจรอนุกรม คำนวณค่าทฤษฎี \\(I=\\dfrac{E}{R_1+R_2}\\) (หน่วย mA) และ \\(\\%\\,\\text{คลาดเคลื่อน}=\\dfrac{|I_\\text{วัด}-I_\\text{ทฤษฎี}|}{I_\\text{ทฤษฎี}}\\times100\\)</p>
  ${table('<tr><th>E (V)</th><th>ย่านวัด</th><th>ค่าบนสเกล</th><th>กระแสที่วัดได้ (mA)</th><th>ทฤษฎี (mA)</th><th>% ความคลาดเคลื่อน</th></tr>',r3)}
+ ${ckBtn(1,'t3')}
  ${disc('e1.d3','วิจารณ์และสรุปผลตอนที่ 3')}${disc('e1.p3','บันทึกข้อควรระวังและวิธีใช้ย่าน DCA')}`;
 };
 const E2V=[1.5,3,4.5,6,9,12];
-REC[2]=()=>`<h4>ตารางที่ 2.1 กระแสในวงจรเมื่อเปลี่ยนความต่างศักย์</h4>
- ${table('<tr><th>ความต่างศักย์ V (V)</th>'+E2V.map(v=>`<th>${v}</th>`).join('')+'</tr>',[`<tr><th>กระแส I (mA)</th>${E2V.map((v,i)=>ci('e2.I.'+i,'','กระแสที่ '+v+' V')).join('')}</tr>`])}
+REC[2]=()=>`<h4>ตารางที่ 2.1 กระแสในวงจรเมื่อเปลี่ยนความต่างศักย์</h4><p class="small">คำนวณความต้านทานที่แต่ละจุด \\(R=V/I\\) (แปลงกระแสจาก mA เป็น A ก่อน) และค่าเฉลี่ย</p>
+ ${table('<tr><th>ความต่างศักย์ V (V)</th>'+E2V.map(v=>`<th>${v}</th>`).join('')+'</tr>',[`<tr><th>กระแส I (mA)</th>${E2V.map((v,i)=>ci('e2.I.'+i,'','กระแสที่ '+v+' V')).join('')}</tr>`,`<tr><th>R = V/I (Ω)</th>${E2V.map((v,i)=>cscf('e2.r.'+i,2,'a',()=>e2Ri(i),{al:'R ที่ '+v+' V'})).join('')}</tr>`])}
+ <div class="frm" style="max-width:380px"><div><label for="${kid('e2.rm')}">R เฉลี่ยจากตาราง (Ω)</label>${scf('e2.rm',2,'a',()=>{const v=E2V.map((_,i)=>{const s=num('e2.r.'+i);return fin(s)?s:e2Ri(i)}).filter(fin);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN},{tol:0.01,al:'R เฉลี่ย'})}</div></div>
  ${gp('e2.vi')}
- <div class="frm" style="max-width:380px"><div><label for="${kid('e2.Rm')}">R ที่วัดด้วยโอห์มมิเตอร์ (Ω)</label>${inp('e2.Rm','Ω')}</div></div>
+ <div class="frm" style="max-width:640px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><label for="${kid('e2.Rm')}">R ที่วัดด้วยโอห์มมิเตอร์ (Ω)</label>${inp('e2.Rm','Ω')}</div><div><label for="${kid('e2.pds')}">% ความแตกต่างระหว่าง R จากกราฟกับ R ที่วัด</label>${scf('e2.pds',2,'a',()=>pd(num('e2.Rm'),e2Rg()),{abs:0.2,al:'% ความแตกต่าง'})}</div></div>
+ <div class="work">\\(\\%\\,\\text{ความแตกต่าง}=\\dfrac{|R_\\text{วัด}-R_\\text{กราฟ}|}{(R_\\text{วัด}+R_\\text{กราฟ})/2}\\times100\\) · ใช้ R จากกราฟที่เขียนเอง</div>
+ ${ckBtn(2,'a')}
  <div class="gated" data-gate="e2.vi">${chartBox('ch-e2','กราฟ V กับ I')}
  <div class="res">${res('e2.m','ความชันของกราฟ (V/mA = kΩ)')}${res('e2.R','R จากความชัน')}${res('e2.r2','ค่า R² ของเส้นตรง')}${res('e2.pd','% ความแตกต่างกับค่าที่วัด')}</div>${work('e2')}</div>${disc('e2.conc','สรุปผลการทดลอง')}`;
 const E3A=[0.6,1.2,1.8,2.4,3.0,3.6],E3B=[0.2,0.3,0.4,0.5,0.6,0.7];
@@ -976,6 +994,33 @@ function gstatic(id){const root=document.querySelector(`.gp[data-gp="${id}"]`);i
  const per=c.series.flatMap((sr,j)=>{const i=st.ser[j].in,p=multi?sr.lab+': ':'';return curve?[[p+'V_C ที่ t = τ (V)',i.yv||'–'],[p+'เวลาที่อ่านได้ (s)',i.xr||'–'],[p+'τ (s)',i.res||'–']]:[[p+'P₁, P₂',`(${i.x1||'–'}, ${i.y1||'–'}) · (${i.x2||'–'}, ${i.y2||'–'})`],[p+'ความชัน',i.sl||'–']].concat(c.icpt?[[p+'จุดตัดแกนตั้ง',i.b||'–']]:[]).concat([[p+c.out.lab,i.res||'–']])});
  return `<div class="gpStatic"><h4>${c.title} (นักศึกษาเขียนเอง)</h4>${root.querySelector('svg').outerHTML.replace('<svg ','<svg style="width:100%;max-width:690px" ')}<table><tbody>${head.concat(per).map(r=>`<tr><th style="text-align:left">${esc(r[0])}</th><td style="text-align:left">${esc(r[1])}</td></tr>`).join('')}</tbody></table>${root.querySelector('.gpRes').innerHTML}</div>`}
 
+/* ---------- student-computed fields with checking ---------- */
+const CK={};
+const ALLC=COL.map(c=>[c[0],c[0]]);
+function scf(k,n,sec,exp,o={}){CK[k]=Object.assign({n,sec,exp,tol:0.02},o);const f=o.sel?sel(k,o.sel,o.al||k):inp(k,o.ph||'',o.al||'');return `<span class="scw">${f}<small class="mk" data-mk="${k}"></small></span>`}
+const cscf=(k,n,sec,exp,o)=>`<td>${scf(k,n,sec,exp,o)}</td>`;
+const ckBtn=(n,sec)=>`<div class="ckbar noprint"><button class="btn pri" data-act="ck" data-n="${n}" data-sec="${sec}">ตรวจคำตอบที่คำนวณ</button><span class="small">ระบบบอกว่าช่องไหนถูกหรือผิด หลังกดตรวจแล้ว แก้ไขได้ และผลตรวจจะเปลี่ยนตามทันที</span></div>`;
+function ckEval(k){const c=CK[k];const e=c.exp();if(c.sel){const v=S[k]||'';if(!e)return{st:'na'};if(!v)return{st:'empty',e};return{st:v===e?'ok':'no',e}}
+ if(!fin(e))return{st:'na'};const v=num(k);if(!fin(v))return{st:'empty',e};const tol=c.abs!==undefined?c.abs:Math.abs(e)*c.tol;return{st:Math.abs(v-e)<=tol+1e-12?'ok':'no',e}}
+const ckShown=(n,sec)=>!!RV.gid||!!S[`e${n}.ck.${sec}`];
+function ckRender(n){Object.keys(CK).filter(k=>CK[k].n===n).forEach(k=>{const c=CK[k],mk=document.querySelector(`[data-mk="${k}"]`),el=document.getElementById(kid(k));if(!mk)return;
+ if(!ckShown(n,c.sec)){mk.textContent='';mk.className='mk';el&&el.classList.remove('okb','nob');return}
+ const r=ckEval(k);const show=v=>c.sel?v:(c.fmt?c.fmt(v):gnf(+v.toPrecision(c.sig||3)));
+ mk.className='mk '+(r.st==='ok'?'ok':r.st==='na'?'':'no');mk.textContent=r.st==='ok'?'✓':r.st==='na'?'':r.st==='empty'?'✗ ยังไม่กรอก':'✗ ≈ '+show(r.e);
+ el&&el.classList.toggle('okb',r.st==='ok');el&&el.classList.toggle('nob',r.st==='no'||r.st==='empty')})}
+function ckStats(n){const ks=Object.keys(CK).filter(k=>CK[k].n===n);if(!ks.length)return null;let ok=0,tot=0;ks.forEach(k=>{const r=ckEval(k);if(r.st==='na')return;tot++;if(r.st==='ok')ok++});return{ok,tot}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=ck]');if(!b||RV.gid)return;const n=+b.dataset.n;S[`e${n}.ck.${b.dataset.sec}`]=String(Date.now());persist();ckRender(n);const s=ckStats(n);toast(s?`คำนวณถูก ${s.ok}/${s.tot} ช่อง (ทั้งการทดลอง)`:'ตรวจแล้ว')});
+
+/* lab 1 expectations */
+const bandCol=(i,j)=>{const nm=S[`e1.b.${i}.${j}`];const c=nm?COL[cIdx(nm)]:null;return c};
+const e1R=i=>{const d=decode([0,1,2,3].map(j=>S[`e1.b.${i}.${j}`]),false);return d?d.v:NaN};
+const e1Rs=i=>{const v=num('e1.R.'+i);return fin(v)?v:e1R(i)};
+const e1pd=i=>{const v=num('e1.pd.'+i);return fin(v)?v:pe(num('e1.m.'+i),e1Rs(i))};
+const R12=()=>[numD('e1.R1',500),numD('e1.R2',1000)];
+/* lab 2 expectations */
+const e2Ri=i=>{const I=num('e2.I.'+i);return fin(I)&&I!==0?E2V[i]/(I/1000):NaN};
+const e2Rg=()=>{const v=gres('e2.vi',0);if(fin(v))return v;const F=fit(E2V.map((v,i)=>num('e2.I.'+i)),E2V);return F?F.m*1000:NaN};
+
 /* ---------- grading data ---------- */
 const RUB=[['ข้อมูลและตารางบันทึกผล','บันทึกครบทุกช่อง หน่วยและเลขนัยสำคัญถูกต้อง ข้อมูลสมเหตุสมผล'],['กราฟและการวิเคราะห์','เขียนกราฟเองถูกแกน หน่วย และสเกล ลากเส้นตรงเหมาะสม หาความชันและปริมาณที่ต้องการได้ (ดูผลตรวจกราฟในตัวช่วยตรวจ)'],['การคำนวณและความคลาดเคลื่อน','แสดงวิธีคำนวณถูกต้อง หาเปอร์เซ็นต์ความคลาดเคลื่อนหรือความแตกต่างได้'],['อภิปรายและสรุปผล','สรุปตรงวัตถุประสงค์ อธิบายแหล่งของความคลาดเคลื่อนได้มีเหตุผล'],['คำถามท้ายการทดลอง','ตอบถูกต้อง แสดงเหตุผลหรือวิธีทำครบ']];
 const RLV=[['2','2 ครบถ้วนถูกต้อง'],['1.5','1.5 ดี ผิดเล็กน้อย'],['1','1 ทำได้บางส่วน'],['0.5','0.5 มีแต่ไม่ถูกต้อง'],['0','0 ไม่มี']];
@@ -1028,7 +1073,7 @@ function gradeTable(n,x,editable){const rsel=(i)=>editable?sel2(`r.${i}`,RLV,x.r
 const sel2=(k,opts,v)=>`<select class="in" data-g="${k}" aria-label="คะแนน"><option value="">–</option>${opts.map(o=>`<option value="${o[0]}"${String(v)===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
 function indicators(n){const sh=document.getElementById('sheet'+n);const els=[...sh.querySelectorAll('[data-k]')].filter(e=>e.type!=='date');const done=els.filter(e=>String(e.value).trim()!=='').length;const qa=Q[n].filter((q,i)=>String(S['e'+n+'.q'+(i+1)]||'').trim().length>0).length;const disc_=[...sh.querySelectorAll('textarea[data-k]')].filter(t=>!/\.q\d+$/.test(t.dataset.k));const dd=disc_.filter(t=>String(t.value).trim().length>=20).length;
  const res_=[...sh.querySelectorAll('.res > div')].map(d=>[d.querySelector('span').textContent,d.querySelector('output').textContent]).filter(x=>x[1]!=='—');
- return `<div class="res">${[['ความครบของแบบบันทึก',Math.round(done/Math.max(1,els.length)*100)+'%'],['ตอบคำถามท้ายการทดลอง',qa+'/'+Q[n].length+' ข้อ'],['เขียนอภิปราย/สรุป (≥20 ตัวอักษร)',dd+'/'+disc_.length+' ช่อง'],['วันที่ส่ง',fmtSent(S['e'+n+'.sent'])||'ไม่มีข้อมูล']].concat(Object.keys(GCFG).filter(id=>GCFG[id].n===n).map(id=>['กราฟที่เขียนเอง: '+GCFG[id].title,gsummary(id)?'ผ่าน '+gsummary(id)+' รายการ':'ยังไม่ส่ง'])).map(x=>`<div><span>${x[0]}</span><output>${esc(x[1])}</output></div>`).join('')}</div>${res_.length?`<p class="small" style="margin:4px 0">ผลลัพธ์ที่ระบบคำนวณจากข้อมูลของกลุ่ม: ${res_.map(x=>esc(x[0])+' = <b>'+esc(x[1])+'</b>').join(' · ')}</p>`:''}`}
+ return `<div class="res">${[['ความครบของแบบบันทึก',Math.round(done/Math.max(1,els.length)*100)+'%'],['ตอบคำถามท้ายการทดลอง',qa+'/'+Q[n].length+' ข้อ'],['เขียนอภิปราย/สรุป (≥20 ตัวอักษร)',dd+'/'+disc_.length+' ช่อง'],['วันที่ส่ง',fmtSent(S['e'+n+'.sent'])||'ไม่มีข้อมูล']].concat(ckStats(n)?[['คำนวณด้วยตนเองถูกต้อง',ckStats(n).ok+'/'+ckStats(n).tot+' ช่อง']]:[]).concat(Object.keys(GCFG).filter(id=>GCFG[id].n===n).map(id=>['กราฟที่เขียนเอง: '+GCFG[id].title,gsummary(id)?'ผ่าน '+gsummary(id)+' รายการ':'ยังไม่ส่ง'])).map(x=>`<div><span>${x[0]}</span><output>${esc(x[1])}</output></div>`).join('')}</div>${res_.length?`<p class="small" style="margin:4px 0">ผลลัพธ์ที่ระบบคำนวณจากข้อมูลของกลุ่ม: ${res_.map(x=>esc(x[0])+' = <b>'+esc(x[1])+'</b>').join(' · ')}</p>`:''}`}
 function renderGrade(n){const box=document.getElementById('grade'+n);if(!box)return;if(!RV.gid){box.innerHTML='';return}const x=gradeOf(RV.gid,n);
  box.innerHTML=`<h3>ส่วนสำหรับอาจารย์: ตรวจและให้คะแนน</h3><p class="small" style="margin-top:-6px">กลุ่ม: ${esc(gname(RV.gid))} · คะแนนบันทึกในเบราว์เซอร์ของอาจารย์เท่านั้น</p><h4>ตัวช่วยตรวจ</h4>${indicators(n)}
  <details class="key"><summary>แนวคำตอบคำถามท้ายการทดลอง</summary><ol>${KEYA[n].map(a=>'<li>'+a+'</li>').join('')}</ol></details>
@@ -1185,7 +1230,7 @@ CALC[8]=()=>{const f0=numD('e8.f0',5),fs=[],X=[],Y=[];let w='';for(let i=0;i<6;i
  const fm=fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:NaN;set('e8.fm',fx(fm,2));set('e8.fe',pct(pe(fm,f0)));const F=fit(X,Y);const fg=F&&F.b>0?1/F.b:NaN;set('e8.fg',fx(fg,2));
  setTex('e8',w?String.raw`\begin{aligned}&\text{ครั้งที่ 1: }${w}\\&\bar f=${fm.toFixed(2)}\ \text{cm},\quad\%\text{ คลาดเคลื่อน}=\frac{|${fm.toFixed(2)}-${f0}|}{${f0}}\times100=${pe(fm,f0).toFixed(2)}\%${F?String.raw`\\&\text{กราฟ: }${lineTex(F,"1/s'",'(1/s)')}\Rightarrow f=1/${F.b.toFixed(4)}=${fg.toFixed(2)}\ \text{cm}`:''}\end{aligned}`:'');
  chart('ch-e8',[dsP('ข้อมูล',pts(X,Y),PAL.red),dsL(F,PAL.blue,0,F?Math.max(F.xmax*1.1,-F.b/F.m):undefined,'เส้นตรงที่เหมาะสม')],'1/s (cm⁻¹)',"1/s′ (cm⁻¹)",{x:{min:0},y:{min:0}})};
-function calc(n){try{CALC[n]()}catch(e){console.error(e)}}
+function calc(n){try{CALC[n]()}catch(e){console.error(e)}try{ckRender(n)}catch(e){console.error(e)}}
 
 /* ---------- routing ---------- */
 const tabOf={};
@@ -1237,9 +1282,12 @@ window.addEventListener('beforeprint',()=>document.querySelectorAll('textarea.in
 window.addEventListener('afterprint',()=>document.querySelectorAll('.view').forEach(v=>v.classList.remove('printme')));
 
 /* ---------- resistor decoder (manual 1) ---------- */
-function decoder(){const box=document.getElementById('decoder');if(!box)return;const five=document.getElementById('dec5').checked;const st=decoder.st||(decoder.st={4:['น้ำตาล','ดำ','แดง','ทอง'],5:['เขียว','ดำ','ส้ม','เงิน','น้ำตาล']});const cur=st[five?5:4];const kinds=five?[DIG,DIG,DIG,MUL,TOL]:[DIG,DIG,MUL,TOL];
+function decoder(){const box=document.getElementById('decoder');if(!box)return;const five=document.getElementById('dec5').checked;const st=decoder.st||(decoder.st={4:['น้ำตาล','ดำ','แดง','ทอง'],5:['เขียว','ดำ','ส้ม','เงิน','น้ำตาล']});const cur=st[five?5:4];const kinds=five?[ALLC,ALLC,ALLC,ALLC,ALLC]:[ALLC,ALLC,ALLC,ALLC];
  document.getElementById('decSel').innerHTML=kinds.map((k,i)=>`<label class="small">แถบ ${i+1}<br><select class="in" data-dec="${i}" style="width:auto">${k.map(o=>`<option value="${o[0]}"${o[0]===cur[i]?' selected':''}>${o[1]}</option>`).join('')}</select></label>`).join('');
- document.getElementById('decSvg').innerHTML=resistorSVG(cur);const d=decode(cur,five);document.getElementById('decOut').textContent=d?`${ohm(d.v)} ± ${d.tol}%  (ช่วง ${ohm(d.v*(1-d.tol/100))} – ${ohm(d.v*(1+d.tol/100))})`:'—'}
+ document.getElementById('decSvg').innerHTML=resistorSVG(cur);const o=document.getElementById('decOut');if(!o.dataset.q){o.dataset.q=1;o.className='';o.innerHTML='<div class="ctl"><label class="small" for="decG">ลองอ่านค่าเอง: R (Ω)</label><input id="decG" class="in num" inputmode="decimal" style="max-width:9em"><label class="small" for="decT">± %</label><input id="decT" class="in num" inputmode="decimal" style="max-width:5em"><button class="btn" id="decChk">ตรวจ</button><button class="btn" id="decAns">ดูเฉลย</button></div><div id="decRes" class="big" style="font-size:20px;min-height:1.4em"></div>'}document.getElementById('decRes').textContent=''}
+document.addEventListener('click',e=>{const t=e.target;if(t.id!=='decChk'&&t.id!=='decAns')return;const five=document.getElementById('dec5').checked;const d=decode(decoder.st[five?5:4],five);const r=document.getElementById('decRes');if(!d){r.textContent='ชุดสีนี้ไม่ใช่รหัสที่ถูกต้อง';return}
+ if(t.id==='decAns'){r.textContent=`${ohm(d.v)} ± ${d.tol}%  (ช่วง ${ohm(d.v*(1-d.tol/100))} – ${ohm(d.v*(1+d.tol/100))})`;return}
+ const g=parseFloat((document.getElementById('decG').value||'').replace(',','.')),tl=parseFloat((document.getElementById('decT').value||'').replace(',','.'));const okR=fin(g)&&Math.abs(g-d.v)<=Math.abs(d.v)*0.005,okT=fin(tl)&&tl===d.tol;r.textContent=okR&&okT?'✓ ถูกต้อง':(okR?'ค่า R ถูก ':'ค่า R ยังไม่ถูก ')+(okT?'· ค่าคลาดเคลื่อนถูก':'· ค่าคลาดเคลื่อนยังไม่ถูก')+' ลองใหม่ หรือกดดูเฉลย'});
 document.addEventListener('change',e=>{if(e.target.id==='dec5'){decoder();return}const s=e.target.closest('[data-dec]');if(s){const five=document.getElementById('dec5').checked;decoder.st[five?5:4][+s.dataset.dec]=s.value;decoder()}});
 
 /* ---------- RC curve (manual 6) ---------- */
