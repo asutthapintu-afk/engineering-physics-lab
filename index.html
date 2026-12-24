@@ -139,7 +139,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
 .svgc{stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .svgc text,.svgt{fill:var(--ink);stroke:none;font:600 14px Sarabun,sans-serif}
 .svgm{fill:var(--bg)}
-.dsh,.dsh line,.dsh circle{stroke-dasharray:5 5}.svgr{stroke:var(--red)}.svgb{stroke:var(--blue)}.fr{fill:var(--red)}.fb{fill:var(--blue)}
+.dsh,.dsh line,.dsh circle{stroke-dasharray:5 5}.svgr{stroke:var(--red)}.inapp{background:#fff3c4;color:#4a3500;border-bottom:2px solid #e0a800}.inapp .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding-block:10px}.inapp b{display:block;font-size:15px}.inapp span{font-size:13.5px}.inapp .acts{display:flex;flex-wrap:wrap;gap:8px}.inapp .btn{background:#fff;color:#4a3500;border-color:#c99500}.inapp .btn.pri{background:#4a3500;color:#fff;border-color:#4a3500}@media print{.inapp{display:none!important}}.svgb{stroke:var(--blue)}.fr{fill:var(--red)}.fb{fill:var(--blue)}
 .sim{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
 .sim .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .sim input[type=range]{flex:1 1 220px;accent-color:var(--red);height:44px}
@@ -1138,7 +1138,7 @@ function homeHTML(){return `<section class="view" id="v-home">
 <div class="frm">${[0,1,2,3,4].map(i=>`<div><label for="${kid('info.n'+i)}">ชื่อ-สกุล คนที่ ${i+1}</label>${txt('info.n'+i)}</div><div><label for="${kid('info.id'+i)}">รหัสนักศึกษา</label>${txt('info.id'+i)}</div>`).join('')}
 <div class="w"><label for="${kid('info.major')}">สาขาวิชา</label>${txt('info.major')}</div><div class="w"><label for="${kid('info.fac')}">คณะ</label>${txt('info.fac')}</div><div><label for="${kid('info.teacher')}">อาจารย์ผู้สอน</label>${txt('info.teacher')}</div><div><label for="${kid('info.sec')}">กลุ่ม/ตอน</label>${txt('info.sec')}</div></div>
 <p class="save" style="margin-bottom:0"></p></div>
-<div class="panel" style="margin-top:16px"><h3>ข้อมูลของคุณเก็บที่ไหน</h3><p style="margin:0 0 10px">ทุกช่องบันทึกอัตโนมัติในเบราว์เซอร์ของเครื่องนี้เท่านั้น ถ้าจะย้ายไปทำต่อเครื่องอื่น ให้ส่งออกไฟล์ข้อมูลแล้วนำเข้าที่เครื่องใหม่</p><div class="bar" style="margin:0"><button class="btn" data-act="export">ส่งออกไฟล์ข้อมูล (.json)</button><button class="btn" data-act="import">นำเข้าไฟล์ข้อมูล</button><button class="btn" data-act="resetAll">ล้างข้อมูลทั้งหมด</button></div></div></div></div>
+<div class="panel" style="margin-top:16px"><h3>ข้อมูลของคุณเก็บที่ไหน</h3><p style="margin:0 0 10px">ทุกช่องบันทึกอัตโนมัติในเบราว์เซอร์ที่เปิดอยู่เท่านั้น เปิดในแอปอื่นหรือเครื่องอื่นจะไม่เห็นข้อมูลนี้ ถ้าจะย้ายไปทำต่อที่อื่น กด <b>คัดลอกลิงก์พร้อมข้อมูล</b> แล้วเปิดลิงก์นั้นที่ปลายทาง หรือส่งออกไฟล์ข้อมูลแล้วนำเข้าที่ปลายทาง</p><div class="bar" style="margin:0"><button class="btn pri" data-act="mvcopy">คัดลอกลิงก์พร้อมข้อมูล</button><button class="btn" data-act="export">ส่งออกไฟล์ข้อมูล (.json)</button><button class="btn" data-act="import">นำเข้าไฟล์ข้อมูล</button><button class="btn" data-act="resetAll">ล้างข้อมูลทั้งหมด</button></div></div></div></div>
 <div class="wrap" style="padding-bottom:40px"><details class="changes panel"><summary>บันทึกการปรับปรุงจากฉบับ PDF เดิม (สำหรับผู้สอน)</summary>${CHANGES}</details></div></section>`}
 
 function heroSVG(){const W=560,H=350,ox=70,oy=320,sx=440,sy=210;let g='';for(let i=0;i<=22;i++){const x=ox+i*20;g+=`<line x1="${x}" y1="${oy-sy}" x2="${x}" y2="${oy}" stroke="#2c353d"/>`}for(let j=0;j<=11;j++){const y=oy-j*20.9;g+=`<line x1="${ox}" y1="${y}" x2="${ox+sx}" y2="${y}" stroke="#2c353d"/>`}
@@ -1320,6 +1320,40 @@ showSaved();showSent();gAll();for(let i=1;i<=8;i++){prog(i)}decoder();route();
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawLens();drawRC()},150)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{pal();Object.keys(CH).forEach(k=>{CH[k].destroy();delete CH[k]});const v=document.querySelector('.view.on');if(v&&v.dataset.n)calc(+v.dataset.n)});
 new MutationObserver(()=>{pal();Object.keys(CH).forEach(k=>{CH[k].destroy();delete CH[k]});const v=document.querySelector('.view.on');if(v&&v.dataset.n)calc(+v.dataset.n)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- in-app browsers (LINE, Facebook, ...) and moving data to a real browser ---------- */
+const UA=navigator.userAgent||'';
+const INAPP=/\bLine\//i.test(UA)?'LINE':/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(UA)?'Facebook':/Instagram/i.test(UA)?'Instagram':/BytedanceWebview|musical_ly|TikTok/i.test(UA)?'TikTok':'';
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function packData(){const json=JSON.stringify(S);try{if(window.CompressionStream){const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()))}}catch(e){}return 'p'+b64u(new TextEncoder().encode(json))}
+async function unpackData(c){const b=ub64u(c.slice(1));if(c[0]==='z'){const st=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())}return JSON.parse(new TextDecoder().decode(b))}
+const baseUrl=()=>(location.protocol==='file:'||location.origin==='null'?location.href.split(/[?#]/)[0]:location.origin+location.pathname);
+let mvUrl='',mvT=null;
+async function refreshMv(){try{mvUrl=baseUrl()+'?openExternalBrowser=1#mv='+await packData()}catch(e){mvUrl=''}}
+function cleanData(d){const c={};Object.keys(d||{}).forEach(k=>{if(/^(info|e[1-8])\.[\w.]+$/.test(k)&&(typeof d[k]==='string'||typeof d[k]==='number'))c[k]=String(d[k])});return c}
+function applyData(d,replace){const c=cleanData(d);if(replace)S={};S=Object.assign(S,c);document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]??''});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}refreshMeta();gAll();for(let i=1;i<=8;i++){calc(i);prog(i)}showSent();return Object.keys(c).length}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
+function inAppBody(){return INAPP==='LINE'?`<p>หน้านี้เปิดอยู่ในแอป LINE ซึ่งไม่อนุญาตให้ดาวน์โหลดรายงานหรือพิมพ์ กด <b>เปิดในเบราว์เซอร์พร้อมข้อมูล</b> ระบบจะเปิดหน้านี้ใน Safari หรือ Chrome และย้ายข้อมูลที่กรอกไว้ไปด้วย</p>`:`<p>หน้านี้เปิดอยู่ในแอป ${INAPP} ซึ่งไม่อนุญาตให้ดาวน์โหลดรายงานหรือพิมพ์ กด <b>คัดลอกลิงก์พร้อมข้อมูล</b> แล้วเปิด Safari หรือ Chrome วางลิงก์ในช่องที่อยู่เว็บ ข้อมูลที่กรอกไว้จะย้ายไปด้วย</p>`}
+async function mvOpen(){if(!mvUrl)await refreshMv();if(mvUrl)location.href=mvUrl}
+async function mvCopy(){if(!mvUrl)await refreshMv();const ok=mvUrl&&await copyText(mvUrl);if(ok){toast('คัดลอกลิงก์แล้ว เปิด Safari หรือ Chrome แล้ววางในช่องที่อยู่เว็บ');return}dialog('คัดลอกลิงก์นี้ด้วยตนเอง','<p class="small">กดค้างในช่องด้านล่าง เลือกทั้งหมด แล้วคัดลอก</p><textarea class="in" readonly style="min-height:120px;font-size:13px">'+esc(mvUrl)+'</textarea>',[['ปิด','pri']])}
+function inAppDialog(){dialog('ดาวน์โหลดในแอป '+INAPP+' ไม่ได้',inAppBody(),(INAPP==='LINE'?[['ปิด',''],['คัดลอกลิงก์พร้อมข้อมูล','',mvCopy],['เปิดในเบราว์เซอร์พร้อมข้อมูล','pri',mvOpen]]:[['ปิด',''],['คัดลอกลิงก์พร้อมข้อมูล','pri',mvCopy]]))}
+if(INAPP){
+ const bar=document.createElement('div');bar.className='inapp';bar.setAttribute('role','alert');
+ bar.innerHTML=`<div class="wrap"><div><b>เปิดอยู่ในแอป ${INAPP}: ดาวน์โหลดรายงานและพิมพ์ไม่ได้</b><span>ให้เปิดใน Safari หรือ Chrome ข้อมูลที่กรอกไว้จะย้ายไปด้วย</span></div><div class="acts">${INAPP==='LINE'?'<button class="btn pri" data-mv="open">เปิดในเบราว์เซอร์พร้อมข้อมูล</button>':''}<button class="btn" data-mv="copy">คัดลอกลิงก์พร้อมข้อมูล</button></div></div>`;
+ document.querySelector('.top').insertAdjacentElement('afterend',bar);
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;b.dataset.mv==='open'?mvOpen():mvCopy()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=report],[data-act=print],[data-act=export],[data-act=tcsv],[data-act=tbackup]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();inAppDialog()},true);
+}
+document.addEventListener('input',()=>{clearTimeout(mvT);mvT=setTimeout(refreshMv,600)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=mvcopy]')){e.preventDefault();mvCopy()}});
+refreshMv();
+const MV=location.hash.indexOf('#mv=')===0?location.hash.slice(4):'';
+if(MV)history.replaceState(null,'',baseUrl()+(INAPP?'?openExternalBrowser=1':'')+'#home');
+function mvReceive(){if(!MV||INAPP)return;unpackData(MV).then(d=>{const c=cleanData(d),n=Object.keys(c).length;if(!n)throw 0;const names=[0,1,2,3,4].map(i=>c['info.n'+i]).filter(Boolean);const mine=Object.keys(S).filter(k=>/^e[1-8]\./.test(k)).length;
+ dialog('พบข้อมูลที่ย้ายมา',`<p>ข้อมูลแบบบันทึก ${n} ช่อง${names.length?' ของ '+esc(names.join(', ')):''}</p>${mine?'<p class="small">เบราว์เซอร์นี้มีข้อมูลเดิมอยู่แล้ว การนำเข้าจะเขียนทับช่องที่ซ้ำกัน</p>':''}`,[['ไม่นำเข้า',''],['นำเข้าข้อมูล','pri',()=>{applyData(d,false);toast('นำเข้าข้อมูลแล้ว ดาวน์โหลดรายงานได้แล้ว')}]])}).catch(()=>dialog('ย้ายข้อมูลไม่สำเร็จ','<p>ลิงก์อาจถูกตัดไม่ครบ ลองกลับไปที่แอปแล้วกดคัดลอกลิงก์พร้อมข้อมูลอีกครั้ง</p>',[['ปิด','pri']]))}
+mvReceive();
+if(INAPP==='LINE'&&!/[?&]openExternalBrowser=1/.test(location.search)&&!MV){(async()=>{const has=Object.keys(S).some(k=>/^(info|e[1-8])\./.test(k)&&String(S[k]).trim()!=='');if(has)await refreshMv();location.replace(has&&mvUrl?mvUrl:baseUrl()+'?openExternalBrowser=1'+location.hash)})()}
 
 })();</script>
 </body>
